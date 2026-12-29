@@ -1,0 +1,133 @@
+extends Node
+# 自动测试：--host / --join，按脚本点按钮并截图
+var m
+var a := {}
+var T := 0.0
+var done := {}
+func _ready() -> void:
+	m = get_parent()
+	for s in OS.get_cmdline_user_args():
+		var kv := s.trim_prefix("--").split("=")
+		a[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if a.has("unit"): unit(); return
+	await get_tree().create_timer(0.5).timeout
+	if a.has("menu"): await shot("menu"); get_tree().quit(); return
+	if a.has("pics"): pics(); return
+	if a.has("host"): m.my_name = "阿海"; print("host ", m.host())
+	if a.has("join"): m.my_name = "船员" + a.join; m.join("127.0.0.1")
+	if a.has("host"): run_host()
+	if a.has("join"): run_join()
+func shot(n: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("/tmp/shots/%s.png" % n)
+func w(s: float) -> void: await get_tree().create_timer(s).timeout
+func unit() -> void:
+	var S := load("res://src/sim.gd")
+	for sd in [1, 22, 333, 4444]:
+		var s = S.new(); s.setup(sd); s.add_crew(0); s.add_crew(1); s.add_crew(2)
+		# 理想船员：沿海沟开、有人堵漏、有人开炮
+		s.crew[0].st = 0; s.crew[1].st = 1
+		var mx := 0
+		var f := 0
+		var why := {}
+		while s.phase == 0 and f < 60 * 60 * 40:
+			f += 1
+			var goal = s.tr.gate
+			var b := -1
+			for i in [2, 1, 0]:
+				if s.lit[i] < 1.0: goal = s.tr.beacons[i] + Vector3(0, 13, 14); b = i
+			var ahead := maxf(s.pos.z - 14.0, goal.z)
+			var tx = goal.x if absf(s.pos.z - goal.z) < 18 else s.tr.cx(ahead)
+			var d := Vector3(tx, 0, ahead) - Vector3(s.pos.x, 0, s.pos.z)
+			var want := atan2(-d.x, -d.z)
+			var need := -100.0
+			for q in [0, 8, 16, 24]:
+				var p = s.pos - Basis(Vector3.UP, s.yaw).z * q
+				need = maxf(need, s.tr.h(p.x, p.z) + 7.0)
+			var dist: float = s.pos.distance_to(goal)
+			s.ctrl = Vector3(clampf(-angle_difference(s.yaw, want) * 2, -1, 1), 1.0 if absf(s.pos.z - goal.z) > 6 else 0.0, clampf((maxf(need, goal.y) - s.pos.y) * 0.3, -1, 1))
+			if absf(angle_difference(s.yaw, want)) > 0.7: s.ctrl.y = 0.2
+			if b >= 0 and absf(s.pos.z - goal.z) < 12:
+				s.crew[2].out = true; s.crew[2].p = s.tr.beacons[b] + Vector3(0, 4, 3)
+				if f % 6 == 0: s.act(2, "light", b)
+			else:
+				s.crew[2].out = false; s.crew[2].p = Vector3(0, 0, 0)
+				if f % 6 == 0:
+					for i in 24:
+						if s.leaks[i] > 0: s.act(2, "leak", i); break
+			if f % 1200 == 0: s.act(2, "craft", 1 if s.ammo < 15 else (4 if s.hull < 75 else 2)); if s.crew[2].item != 0: s.act(2, "use", 0)
+			if f % 24 == 0:
+				for id in s.mobs:
+					if s.mobs[id].p.distance_to(s.pos) < 60 and s.rng.randf() < 0.3: s.fire(1, s.pos, s.mobs[id].p, id); break
+			s.step(1.0 / 60)
+			for e in s.events: why[e[0]] = why.get(e[0], 0) + 1
+			s.events.clear()
+			mx = maxi(mx, s.pack().size() * 4)
+		var c = S.new(); c.setup(sd); c.unpack(s.pack())
+		assert(c.pack() == s.pack())
+		print("END ", s.pos, " gate ", s.tr.gate, " yaw ", s.yaw, " ctrl ", s.ctrl, " spd ", s.speed); print("seed %d phase=%d t=%.1fmin hull=%d fuel=%d scrap=%d z=%d lit=%s max_packet=%dB %s" % [sd, s.phase, s.time / 60, s.hull, s.fuel, s.scrap, s.pos.z, s.lit, mx, why])
+	# 无人维护时应会输
+	var s2 = S.new(); s2.setup(5); s2.add_crew(0)
+	for i in 5: s2.hit_room(i % 4, 15)
+	var g := 0
+	while s2.phase == 0 and g < 60 * 60 * 30: g += 1; s2.step(1.0 / 60)
+	print("neglect phase=%d t=%.1fmin" % [s2.phase, s2.time / 60])
+	get_tree().quit()
+func run_host() -> void:
+	var n := int(a.get("n", "3"))
+	while m.roster.size() < n: await w(0.2)
+	await w(0.5); await shot("lobby")
+	m.start(); await w(1.5); await shot("inside")
+	m.body.position = Vector3(0, 0.05, -8.8); m.yaw = 0; await w(0.4); await shot("bridge")
+	m._press("use_spot"); await w(0.4); print("station ", m.station, " sim ", m.sim.crew[0].st)
+	m.hud.stick = Vector2(0, -1); await w(5); print("speed %.2f z %.1f" % [m.sim.speed, m.sim.pos.z]); await shot("helm"); m.hud.stick = Vector2.ZERO
+	m.sim.spawn(0, m.sim.pos + Vector3(12, 8, -22)); m.sim.spawn(1, m.sim.pos + Vector3(-8, 7, -20)); m.sim.hit_room(2, 18)
+	await w(1.5)
+	m._press("leave"); await w(0.2); m.body.position = Vector3(-0.3, 0.05, 1.0); m.yaw = 1.2; await w(1); await shot("leak"); m._press("use_spot"); await w(0.2); await shot("panel"); m.panel = -1
+	m.sim.pos = m.sim.tr.beacons[0] + Vector3(-3, 12, 26); m.sim.yaw = 0.0
+	await w(9); await shot("host_end")
+	print("lit ", m.sim.lit, " crew ", m.sim.crew.size(), " outs ", m.sim.crew.values().map(func(c): return c.out))
+	await w(3)
+	print("roster_after ", m.roster.size())
+	m.sim.lit = [1.0, 1.0, 1.0]; m.sim.pos = m.sim.tr.gate + Vector3(0, 0, 45); await w(1); await shot("gate"); m.sim.pos = m.sim.tr.gate; await w(1); print("phase ", m.sim.phase); await shot("win")
+	m._press("again"); await w(1.5); print("again phase ", m.sim.phase, " t ", m.sim.time > 0)
+	await w(1); get_tree().quit()
+func run_join() -> void:
+	while not m.playing or not m.got_snap: await w(0.1)
+	var id: String = a.join
+	print("j%s slot %d" % [id, m.my_slot])
+	if id == "2":
+		await w(3); m.body.position = Vector3(0, 0.05, -3.0); await w(0.4); m._press("use_spot"); await w(0.6); m.syaw = -0.3; m.spitch = 0.1; await w(0.6)
+		print("j2 station ", m.station, " server says ", m.me().st)
+		while m.sim.mobs.is_empty(): await w(0.1)
+		var k := 0
+		while k < 60 and not m.sea.mobs.is_empty():
+			k += 1
+			var q: Vector3 = m.sea.transform * m.sea.mobs.values()[0].position - m.cam.position
+			m.syaw = atan2(-q.x, -q.z); m.spitch = clampf(asin(q.normalized().y), -0.6, 1.3); m.hud.held["fire"] = true
+			await w(0.1)
+			if k == 6: await shot("turret")
+		m.hud.held.erase("fire"); print("j2 mobs left ", m.sim.mobs.size(), " ammo ", m.sim.ammo)
+		await w(4); await shot("turret2"); await w(60)
+	else:
+		while m.sim.pos.z > -200: await w(0.1)
+		m.body.position = Vector3(1.7, 0.05, 1.5); await w(0.5); m._press("use_spot"); await w(0.8); print("j3 out ", m.out, m.me().out); await shot("outside")
+		var b: Vector3 = m.sim.tr.beacons[0]
+		m.wpos = b + Vector3(1, 4, 7); m.yaw = 0.1; m.pitch = 0.25; await w(0.5); m.hud.held["fix"] = true; await w(2); await shot("beacon"); await w(5.5); m.hud.held.erase("fix"); print("j3 sees lit ", m.sim.lit[0])
+		m.quit_to_menu("测试退出"); await w(1.5); m.join("127.0.0.1"); await w(2.5); print("j3 rejoined playing=", m.playing, " slot=", m.my_slot); await w(60)
+func pics() -> void:
+	m.host(); m.start(); await w(0.5)
+	m.sim.add_crew(1); m.sim.crew[1].p = Vector3(-1.2, 0, 2.2); m.sim.crew[1].yaw = 2.6
+	m.sim.add_crew(2); m.sim.crew[2].p = Vector3(0.9, 0, 3.2); m.sim.crew[2].yaw = 0.4
+	m.sim.pump = false
+	for i in [12, 13, 15, 16]: m.sim.leaks[i] = 0.9
+	m.sim.water[2] = 0.7; m.body.position = Vector3(0, 0.05, -0.5); m.yaw = PI
+	await w(2); await shot("flood")
+	m.sim.pos = m.sim.tr.beacons[2] + Vector3(0, 18, 60); m.sim.spawn(3, m.sim.pos + Vector3(0, 12, -26)); m.station = 1; m.sim.crew[0].st = 1; m.spitch = 0.2
+	await w(1.2)
+	for id in m.sea.mobs:
+		if m.sea.mobs[id].get_meta("ty") == 3:
+			var q: Vector3 = m.sea.transform * m.sea.mobs[id].position - m.cam.position
+			m.syaw = atan2(-q.x, -q.z); m.spitch = asin(q.normalized().y)
+	await w(0.15); await shot("boss")
+	m.station = 9; m.quit_to_menu(""); m.help(); await w(0.4); await shot("help"); get_tree().quit()
