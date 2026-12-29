@@ -89,7 +89,7 @@ func run_host() -> void:
 	while m.roster.size() < 3: await w(0.2)
 	await w(0.5); m.start(); await w(3)
 	var s = m.sim
-	s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9
+	s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9; s.mid_t = 1e9
 	ok(s.crew.size() == 3 and s.docked == 0, "3 人进入自由航行，停靠在归灯港")
 	await same("开局")
 	await shot("a_dock")
@@ -136,7 +136,10 @@ func run_host() -> void:
 	cmd.rpc_id(m.roster[1][0], "pos", [Vector3(-0.75, 0.05, -3.2), 0.0]); await w(0.5); cmd.rpc_id(m.roster[1][0], "press", "use_spot"); await w(0.6); cmd.rpc_id(m.roster[1][0], "fire", 5); await w(0.4); cmd.rpc_id(m.roster[1][0], "shot", "j_turret"); await w(1.0); cmd.rpc_id(m.roster[1][0], "fire", 60); await w(8.0)
 	ok(s.P.stat.kill >= 2, "灯炮击杀 %d" % s.P.stat.kill)
 	# 1 号坐下炮台打船底
-	s.mobs.clear(); load("res://src/eco.gd").spawn(s, 20, s.pos + Vector3(5, -17, -12)); load("res://src/eco.gd").spawn(s, 15, s.pos + Vector3(-9, -12, -16)); m._press("leave"); await w(0.2); m.body.position = Vector3(1.35, 0.05, -1.5); m.yaw = 0; await w(0.4); m._press("use_spot"); await w(0.4); ok(s.crew[0].st == 2 and s.crew[1].st == 1, "上下炮台同时有人"); s.ammo = 40; var k0: float = s.P.stat.kill; _cmd("fire", 3); await w(0.7); await shot("t_belly"); await _cmd("fire", 40); await w(0.5); ok(s.P.stat.kill > k0, "下炮台击杀"); m._press("leave")
+	s.mobs.clear(); load("res://src/eco.gd").spawn(s, 20, s.pos + Vector3(5, -17, -12)); load("res://src/eco.gd").spawn(s, 15, s.pos + Vector3(-9, -12, -16)); m._press("leave"); await w(0.2); m.body.position = Vector3(1.35, 0.05, -1.5); m.yaw = 0; await w(0.4); m._press("use_spot"); await w(0.4); ok(s.crew[0].st == 2 and s.crew[1].st == 1, "上下炮台同时有人"); s.ammo = 40; var k0: float = s.P.stat.kill; _cmd("fire", 3); await w(0.7); await shot("t_belly"); await _cmd("fire", 40); await w(0.5); ok(s.P.stat.kill > k0, "下炮台击杀")
+	var c1: int = m.roster[1][0]
+	cmd.rpc_id(c1, "press", "swap"); await w(0.5); ok(s.crew[0].st == 2 and s.crew[1].st == 1, "下炮台有人时客户端换不过去"); m._press("leave"); await w(0.3)
+	cmd.rpc_id(c1, "press", "swap"); await w(0.5); ok(s.crew[1].st == 2, "客户端直接切到下炮台"); cmd.rpc_id(c1, "press", "tlight"); await w(0.5); ok(s.tlit == [true, false], "客户端关掉下炮台灯"); await same("炮台灯之后"); cmd.rpc_id(c1, "press", "tlight"); cmd.rpc_id(c1, "press", "swap"); await w(0.5); ok(s.crew[1].st == 1 and s.tlit == [true, true], "客户端切回上炮台")
 	# 进水画面
 	s.mobs.clear(); s.hit_room(2, 18.0); s.leaks[13] = 1.0; s.leaks[15] = 1.0; s.doors = [true, true, false]; m.body.position = Vector3(0, 0.05, -0.4); m.yaw = PI; await w(9); await shot("u_flood"); ok(s.water[2] > 0.5, "工坊 9 秒水位 %.1f 米" % s.water[2]); s.leaks.fill(0.0); s.water = [0.0, 0.0, 0.0, 0.0]; s.doors = [true, true, true]
 	# 点灯
@@ -176,7 +179,7 @@ func pics() -> void:
 	m.voyage = {"slot": -1, "quick": false, "data": {"seed": 777}}
 	await shot("p_menu"); m.slots(); await w(0.2); await shot("p_slots")
 	m.host(); m.start(); await w(1)
-	var s = m.sim; s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9; s.act(0, "undock", 0); m.station = 9; await w(0.3)
+	var s = m.sim; s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9; s.mid_t = 1e9; s.act(0, "undock", 0); m.station = 9; await w(0.3)
 	for q in s.w.poi: s.P.poi[q.id] = 1
 	s._hatch(0, s.crew[0]); await w(0.4)
 	var E = load("res://src/eco.gd")
@@ -209,15 +212,18 @@ func dark() -> void:
 	m.voyage = {"slot": -1, "quick": false, "data": {"seed": 777}}
 	if a.dark != "1": m.PORT_OFF = int(a.dark)
 	m.host(); m.start(); await w(0.6)
-	var s = m.sim; s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9; s.act(0, "undock", 0)
+	var s = m.sim; s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9; s.mid_t = 1e9; s.act(0, "undock", 0)
 	var E = load("res://src/eco.gd"); var D = load("res://src/data.gd")
 	var at := Vector3(-100, 0, 700); at.y = s.w.h(at.x, at.z) + 13; s.pos = at; m.sp = at; m.sea.prewarm(at); await w(0.4)
 	var sit := func(k: int) -> void: s.crew[0].st = k; m.station = k; m.syaw = 0.0; m.spitch = -0.12
 	match a.dark:
 		"1":
 			for q in [true, false]:
-				s.lights = q
+				s.lights = q; s.tlit = [q, q]
 				for k in [0, 1, 2]: sit.call(k); await w(0.5); await shot("d1_%s_%d" % ["on" if q else "off", k])
+			s.lights = false; s.tlit = [true, true]
+			var fg := 0
+			for k in [1, 2]: sit.call(k); fg = E.spawn(s, D.MAW, s.pos + Basis(Vector3.UP, s.yaw) * Vector3(4, 7.0 if k == 1 else -7.0, -24)); await w(0.5); await shot("d1_tur_%d" % k); s.mobs.clear()
 			s.lights = true; m.station = 9; s.crew[0].st = 9; m.body.position = Vector3(0, 0.05, -2.0); m.yaw = PI; m.pitch = 0; await w(0.6); await shot("d1_inside")
 			s.ignite(2, 0.6); s.oxy[3] = 20.0; await w(1.5); await shot("d1_fire")
 		"2":

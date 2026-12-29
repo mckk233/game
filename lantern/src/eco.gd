@@ -16,7 +16,7 @@ static func cling(l: Vector3, out: float) -> Vector3:
 	return Vector3(a.x * (3.46 + out), 1.5 + a.y * (2.75 + out), z)
 static func rad(m: Dictionary) -> float: return D.MOB[m.t].r * (1.5 if m.el else 1.0)
 static func spawn(s, t: int, p: Vector3, el := false, qid := 0) -> int:
-	if s.mobs.size() >= 24 and t not in D.BOSSES and t not in D.BIG and qid == 0: return -1
+	if s.mobs.size() >= 32 and t not in D.BOSSES and t not in D.BIG and qid == 0: return -1
 	p.y = maxf(p.y, s.w.h(p.x, p.z) + D.MOB[t].r + (0.0 if t in D.GROUND else 3.0))
 	if t in D.GROUND: p.y = s.w.h(p.x, p.z) + D.MOB[t].r
 	var id: int = s.next_id
@@ -93,8 +93,32 @@ static func giants(s, dt: float) -> void:
 	spawn(s, t, p)
 	s.ev("big", [t, p])
 
+# 中型怪物：自己的名额，不会被成群的小怪挤掉
+static func mids(s, dt: float) -> void:
+	if s.docked >= 0: return
+	s.mid_t -= dt
+	if s.mid_t > 0.0: return
+	var dg: int = D.BIO[s.w.biome(s.pos.x, s.pos.z)].d
+	s.mid_t = s.rng.randf_range(16, 26) * (1.0 if s.lights else 1.5)
+	var room := 2 + ceili(dg * 0.5)
+	for m in s.mobs.values(): if m.t in D.MID and m.qid == 0: room -= 1
+	if room <= 0 or safe(s, s.pos): return
+	var a: float = s.rng.randf() * TAU
+	var p: Vector3 = s.pos + Vector3(cos(a) * 85, s.rng.randf_range(-6, 14), sin(a) * 85)
+	if absf(p.x) > 1330 or absf(p.z) > 1330 or safe(s, p): return
+	var tb: Dictionary = D.BIO[s.w.biome(p.x, p.z)].mid
+	for i in mini(room, 1 + s.rng.randi() % 2):
+		var v: int = s.rng.randi() % int(tb.values().reduce(func(x, y): return x + y))
+		for k in tb:
+			v -= tb[k]
+			if v >= 0: continue
+			var id := spawn(s, k, p + Vector3(i * 9.0, i * 3.0, 0))
+			if id >= 0: s.mobs[id].mid = true
+			break
+
 static func director(s, dt: float) -> void:
 	giants(s, dt)
+	mids(s, dt)
 	# 环境刷新：围绕船和远离船的潜水员
 	s.spawn_t -= dt
 	if s.spawn_t <= 0.0:
@@ -108,7 +132,7 @@ static func director(s, dt: float) -> void:
 		var hos := 0
 		var pas := 0
 		for m in s.mobs.values():
-			if m.t in D.BIG: continue
+			if m.t in D.BIG or m.has("mid"): continue
 			if m.t in D.PASSIVE: pas += 1
 			else: hos += 1
 		var a: float = s.rng.randf() * TAU
@@ -167,7 +191,7 @@ static func _step(s, dt: float) -> void:
 			s.ev("bite", q[3])
 	var x: Transform3D = s.xf()
 	var inv := x.affine_inverse()
-	var see: float = (115.0 if s.lights else 36.0) + absf(s.speed) * 2.0
+	var see: float = (115.0 if s.lights else (60.0 if s.turret_lit() else 36.0)) + absf(s.speed) * 2.0
 	var ctr: Vector3 = s.pos + Vector3(0, 1.4, 0)
 	var calm: bool = s.docked >= 0
 	for id in s.mobs.keys():
@@ -569,7 +593,7 @@ static func _step(s, dt: float) -> void:
 				m.v = Vector3.ZERO
 				if m.cd <= 0.0 and minf(d, nd) < 75.0:
 					m.cd = 12.0
-					if s.mobs.size() < 18:
+					if s.mobs.size() < 24:
 						for i in 2:
 							var nid := spawn(s, D.NEEDLE if nd < 60.0 else D.TICK, m.p + Vector3(i * 2 - 1, 5, 0))
 							if nid >= 0: s.mobs[nid].seen = 20.0
@@ -593,7 +617,7 @@ static func _step(s, dt: float) -> void:
 						if s.crew[k].out and s.crew[k].p.distance_to(m.p) < 30.0: s.hurt(k, 18.0)
 				if m.c2 <= 0.0:
 					m.c2 = 14.0
-					if s.mobs.size() < 14: group(s, D.NEEDLE if tg >= 0 else D.PUFF, m.p + Vector3(6, -4, 0))
+					if s.mobs.size() < 20: group(s, D.NEEDLE if tg >= 0 else D.PUFF, m.p + Vector3(6, -4, 0))
 			D.WYRM:
 				var g: float = s.w.h(m.p.x, m.p.z)
 				if m.st == 0: # 在岩层里潜行

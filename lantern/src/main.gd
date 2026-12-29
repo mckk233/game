@@ -12,13 +12,13 @@ const Sfx := preload("res://src/sfx.gd")
 const K := preload("res://src/kit.gd")
 const PORT := 24545
 var PORT_OFF := 0 # 只给自动测试并行开多局用
-const PROTO := 4
+const PROTO := 5
 const COLS := [Color("ffb347"), Color("5fe0c0"), Color("ff7a90")]
 const SENS := 0.0042
 const AMB := Color("ffc46b")
 const SEAC := Color("6fe3cf")
 const BAD := Color("ff6b5a")
-const HELP := "交互：走近并面朝物体，会出现文字提示，再按右侧大按钮。文字本身点了没有反应。\n驾驶：左摇杆前后推进、左右转向；按“巡航”后，离开驾驶位也会一直朝船头开，撞上东西会自动停。靠近站点减速后按“停靠”。\n出舱：工坊右舷舱口。采矿、开箱、修设施、点信标都要出舱长按。材料回船自动入库。\n站点：停靠后从舱口走进大厅，可以买卖、接委托、升级潜艇、治疗、付费拖航。\n快捷栏：点底部格子选中。武器选中后出现开火键，消耗品选中后出现使用键。\n背包：左上角按钮。可以穿戴头盔、潜服、气瓶、脚蹼，设置快捷栏。\n深度：船和潜服都有耐压上限，超过会持续受伤。升级船壳、换潜服才能下得更深。\n炮台：灯炮舱里有上、下两个炮位，下炮台专打船底的怪。\n进水：破口越多水涨得越快，水泵只能拖时间，先关舱门隔开，再把裂缝堵上。\n灯光：海里没有灯就什么也看不见。船灯和手电会引来怪物，关灯能躲开不少，但畏光魇专挑没灯的下手。\n放电线圈：驾驶位和炮台都能按，耗 35% 电池，电晕并震落贴在船壳上的东西。外面有潜水员时别按。\n电池：反应炉多发的电会存起来，缺电时自动顶上。\n火灾：船舱受重击或反应炉过热会起火，靠近长按灭火，带灭火器更快。关门能闷死火，积水能浇灭。\n舱内氧气：制氧机靠供电运转，断电、着火都会让舱里缺氧。\n流血：被咬会流血，用绷带或急救包止住，血味会引来怪物。\n声呐：被动能听到会动的东西，圈边亮弧是远处的响动，又宽又亮的是巨型怪物；主动能扫出地形和回波，但回波不分敌我，还会惊动怪物。\n舱内怪物：撬壳蟹会钻进来，关舱门能挡住它，用武器打掉。\n沉船不会结束游戏：会被拖回上个站点，损失一小部分灯币和材料。\n存档：房主自动存档，每个人的装备和技能都存在房主那里。"
+const HELP := "交互：走近并面朝物体，会出现文字提示，再按右侧大按钮。文字本身点了没有反应。\n驾驶：左摇杆前后推进、左右转向；按“巡航”后，离开驾驶位也会一直朝船头开，撞上东西会自动停。靠近站点减速后按“停靠”。\n出舱：工坊右舷舱口。采矿、开箱、修设施、点信标都要出舱长按。材料回船自动入库。\n站点：停靠后从舱口走进大厅，可以买卖、接委托、升级潜艇、治疗、付费拖航。\n快捷栏：点底部格子选中。武器选中后出现开火键，消耗品选中后出现使用键。\n背包：左上角按钮。可以穿戴头盔、潜服、气瓶、脚蹼，设置快捷栏。\n深度：船和潜服都有耐压上限，超过会持续受伤。升级船壳、换潜服才能下得更深。\n炮台：灯炮舱里有上、下两个炮位，下炮台专打船底的怪。坐上去后可以直接切换上下炮台。炮台灯有自己的开关，关了船灯、断了电都能亮，但也会让怪物更容易发现你。\n进水：破口越多水涨得越快，水泵只能拖时间，先关舱门隔开，再把裂缝堵上。\n灯光：海里没有灯就什么也看不见。船灯和手电会引来怪物，关灯能躲开不少，但畏光魇专挑没灯的下手。\n放电线圈：驾驶位和炮台都能按，耗 35% 电池，电晕并震落贴在船壳上的东西。外面有潜水员时别按。\n电池：反应炉多发的电会存起来，缺电时自动顶上。\n火灾：船舱受重击或反应炉过热会起火，靠近长按灭火，带灭火器更快。关门能闷死火，积水能浇灭。\n舱内氧气：制氧机靠供电运转，断电、着火都会让舱里缺氧。\n流血：被咬会流血，用绷带或急救包止住，血味会引来怪物。\n声呐：被动能听到会动的东西，圈边亮弧是远处的响动，又宽又亮的是巨型怪物；主动能扫出地形和回波，但回波不分敌我，还会惊动怪物。\n舱内怪物：撬壳蟹会钻进来，关舱门能挡住它，用武器打掉。\n沉船不会结束游戏：会被拖回上个站点，损失一小部分灯币和材料。\n存档：房主自动存档，每个人的装备和技能都存在房主那里。"
 
 var roster := {} # slot -> [peer, name, uid]
 var my_slot := 0
@@ -47,6 +47,7 @@ var out := false
 var wpos := Vector3.ZERO
 var wvel := Vector3.ZERO
 var station := 9
+var seat_t := 0.0 # 刚换岗位，等房主确认
 var syaw := 0.0
 var spitch := 0.0
 var son := Sonar.new()
@@ -763,6 +764,8 @@ func _process(dt: float) -> void:
 	if c.dead > 0.0:
 		station = 9
 		if win.visible: win.close()
+	seat_t -= dt
+	if station != 9 and seat_t <= 0.0 and c.st != station: station = c.st # 两人同时抢一个岗位时，以房主为准
 	_look(dt)
 	_crew(dt)
 	_near()
@@ -785,6 +788,7 @@ func _look(dt: float) -> void:
 	hud.look = Vector2.ZERO
 	if win.visible: l = Vector2.ZERO
 	shake = maxf(0.0, shake - dt * 1.4)
+	for i in 2: ship.hazes[i].visible = station == i + 1 and ship.ink <= 0.0
 	var sh := Vector3(sin(t * 61), sin(t * 47), 0) * shake * 0.025
 	if station != 9:
 		syaw = syaw - l.x
@@ -991,6 +995,8 @@ func _buttons() -> void:
 		_b("fire", 130, 160, 74, "开火\n%d" % int(sim.ammo), sim.ammo > 0)
 		_b("leave", 290, 80, 42, "离开")
 		_coil_btn(290, 190)
+		_b("tlight", 130, 290, 42, "关\n炮台灯" if sim.tlit[station - 1] else "开\n炮台灯", sim.tlit[station - 1])
+		_b("swap", 290, 300, 46, "切到\n下炮台" if station == 1 else "切到\n上炮台", true)
 		return
 	var id := cur_item()
 	var gun: bool = id != "" and D.IT[id].c == "gun" and sim.has(my_slot, id) > 0
@@ -1030,6 +1036,8 @@ func _press(id: String) -> void:
 		"lights": do("lights")
 		"cruise": do("cruise")
 		"coil": do("coil")
+		"tlight": do("tlight")
+		"swap": if station in [1, 2]: _sit(3 - station) # 保持原来的朝向
 		"son": do("sonar", 1 - sim.sonar)
 		"torch": do("torch")
 		"dock": do("dock")
@@ -1039,16 +1047,20 @@ func _press(id: String) -> void:
 			if tap.is_empty(): return
 			match tap.k:
 				"seat":
-					for o in sim.crew:
-						if o != my_slot and sim.crew[o].st == tap.a:
-							hud.say("这个岗位有人了")
-							return
-					station = tap.a
-					syaw = 0.0
-					spitch = 0.0
-					do("seat", tap.a)
+					if _sit(tap.a): syaw = 0.0
 				"win": win.open(tap.a)
 				_: do(tap.k, tap.a)
+
+func _sit(k: int) -> bool:
+	for o in sim.crew:
+		if o != my_slot and sim.crew[o].st == k:
+			hud.say("这个岗位有人了")
+			return false
+	station = k
+	seat_t = 2.0
+	spitch = 0.0
+	do("seat", k)
+	return true
 
 func _fire(dt: float) -> void:
 	fire_t -= dt
@@ -1145,7 +1157,7 @@ func _info(dt: float) -> void:
 				_mark(marks, n.position, "强化%s %d%%" % [D.MOB[ty].n, int(100.0 * sim.mobs[id].hp / D.MOB[ty].hp / 3.5)], Color("ff9ad0"), 18)
 				continue
 			var ds := n.position.distance_to(here)
-			var lit: bool = me().get("torch", true) if out else sim.lights
+			var lit: bool = me().get("torch", true) if out else (sim.lights or (station in [1, 2] and sim.tlit[station - 1]))
 			if ty in D.BIG:
 				if ds < 55.0 and lit: _mark(marks, n.position, "%s %d%%" % [D.MOB[ty].n, int(100.0 * sim.mobs[id].hp / D.MOB[ty].hp)], BAD if ty not in D.PASSIVE else Color("8ee07a"), 16)
 				continue

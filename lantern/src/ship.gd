@@ -1,5 +1,5 @@
 extends Node3D
-# 沉灯号：内舱（图层1）+ 外壳（图层2）
+# 沉灯号：内舱（图层1）+ 外壳（建模时用图层2，_hull 末尾统一换成 16）
 const K := preload("res://src/kit.gd")
 const Sim := preload("res://src/sim.gd")
 const TURRET := Vector3(0, 4.6, -3.5)
@@ -20,6 +20,7 @@ var heads := []
 var gun := Node3D.new()
 var gun2 := Node3D.new()
 var beams := []
+var hazes := [] # 只给坐在炮台里的自己看
 var prop := Node3D.new()
 var rod: MeshInstance3D
 var bulbs := []
@@ -30,7 +31,7 @@ var spots := [
 	{"n": "声呐台", "d": "主动/被动声呐、航线图", "b": "打开", "ic": "map", "p": Vector3(-2.1, 1.1, -8.4), "k": "win", "a": "map"},
 	{"n": "上灯炮", "d": "打船顶和四周的怪物", "b": "上炮台", "ic": "gun", "p": Vector3(-0.75, 1.0, -4.3), "k": "seat", "a": 1},
 	{"n": "下灯炮", "d": "打船底下方的怪物", "b": "下炮台", "ic": "gun", "p": Vector3(1.35, 0.9, -2.3), "k": "seat", "a": 2},
-	{"n": "装弹口", "d": "用掉 1 个弹药箱，炮弹 +25", "b": "装弹", "ic": "ammo", "p": Vector3(2.2, 1.0, -4.6), "k": "load", "a": 0},
+	{"n": "装弹口", "d": "用掉 1 个弹药箱，炮弹 +500", "b": "装弹", "ic": "ammo", "p": Vector3(2.2, 1.0, -4.6), "k": "load", "a": 0},
 	{"n": "工作台", "d": "用材料制作装备和补给", "b": "制作", "ic": "bench", "p": Vector3(-2.0, 1.2, 0.4), "k": "win", "a": "craft"},
 	{"n": "右舷舱口", "d": "出舱潜水；停靠时通往站点大厅", "b": "出舱", "ic": "hatch", "p": Vector3(2.4, 1.1, 1.5), "k": "hatch", "a": 0},
 	{"n": "医疗柜", "d": "用 1 份生物胶，生命 +50 并解毒", "b": "治疗", "ic": "med", "p": Vector3(2.2, 1.3, 3.0), "k": "heal", "a": 0},
@@ -358,8 +359,9 @@ func _hull() -> void:
 	K.ball(gun2, 0.6, Vector3.ZERO, band, Vector3.ONE, 2)
 	for sx in [-0.45, 0.45]: K.cyl(gun2, 0.1, 0.16, 2.2, Vector3(sx, 0, -1.2), brass, Vector3(-PI / 2, 0, 0), 2)
 	for g in [gun, gun2]:
-		beams.append(K.spot(g, Vector3(0, 0, -2.4), Vector3.ZERO, Color(1.0, 0.92, 0.75), 16.0, 90.0, 22.0, 2))
-		K.cone(beams[-1], Vector3.ZERO, Vector3.ZERO, 40.0, 8.0)
+		beams.append(K.spot(g, Vector3(0, 0, -2.4), Vector3.ZERO, Color(1.0, 0.92, 0.75), 26.0, 115.0, 26.0, 2))
+		K.cone(beams[-1], Vector3.ZERO, Vector3.ZERO, 40.0, 9.5)
+		hazes.append(K.haze(beams[-1], 16.0, 9.0))
 	# 放电线圈：平时看不见，放电时船壳上爬满电弧
 	var am := K.mat(Color("a8e4ff"), 0.3, 0, 6)
 	for i in 14:
@@ -372,6 +374,9 @@ func _hull() -> void:
 	for sx in [-1.0, 1.0]:
 		K.box(self, Vector3(0.25, 0.25, 2.2), Vector3(2.4 * sx, -0.7, -11.6), brass, Vector3(0.2, 0.15 * sx, 0), 2)
 		K.box(self, Vector3(0.12, 0.6, 0.6), Vector3(2.1 * sx, -0.5, -12.8), band, Vector3(0.5, 0, 0), 2)
+	# 外壳单独占一层（16），炮台灯不照自己的船，否则一低头就是一片白
+	for c in find_children("*", "MeshInstance3D", true, false): if c.layers == 2: c.layers = 16
+	for b in beams: b.light_cull_mask = 2
 
 func apply(s: Sim, dt: float, t: float) -> void:
 	for i in 3:
@@ -409,8 +414,8 @@ func apply(s: Sim, dt: float, t: float) -> void:
 	for i in 2:
 		var on := false
 		for c in s.crew.values(): if c.st == i + 1: on = true
-		beams[i].visible = s.lights and on # 有人的炮台才开探照灯
-		beams[i].light_energy = 16.0 * murk
+		beams[i].visible = s.tlit[i] and on # 炮台灯自带电源，不受船灯和断电影响；有人时才亮
+		beams[i].light_energy = 26.0 * murk
 	prop.rotate_z(s.speed * dt * 1.6)
 	var hot := clampf((s.temp - 60.0) / 50.0, 0, 1)
 	var rm: StandardMaterial3D = rod.material_override

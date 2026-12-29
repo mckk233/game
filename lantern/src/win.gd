@@ -328,7 +328,7 @@ func _w_log() -> void:
 func _w_yard() -> void:
 	var s = m.sim
 	var rc: int = ceili(s.max_hull() - s.hull) * 2 + int((400.0 - s.cond[0] - s.cond[1] - s.cond[2] - s.cond[3]) * 0.15)
-	var fc := ceili((100.0 - s.fuel) * 0.5 + (s.mag() - s.ammo) * 0.6)
+	var fc := ceili((100.0 - s.fuel) * 0.5 + (s.mag() - s.ammo) * D.REARM)
 	row("hull", AMB, "全面维修    %d 灯币" % rc, "船体 %d/%d，机器全部修好" % [ceili(s.hull), int(s.max_hull())], [["维修", func(): do("repair"), rc > 0 and s.P.coins >= rc]])
 	row("atom", AMB, "补满燃料和炮弹    %d 灯币" % fc, "燃料 %d/100，炮弹 %d/%d" % [ceili(s.fuel), int(s.ammo), int(s.mag())], [["补给", func(): do("refuel"), fc > 0 and s.P.coins >= fc]])
 	title("潜艇升级")

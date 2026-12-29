@@ -11,7 +11,7 @@ func ok(c: bool, t: String):
 func fresh(q := false):
 	var s = S.new(); s.setup(99, {}, q)
 	for k in 3: s.add_crew(k, "u%d" % k, "c")
-	s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9
+	s.spawn_t = 1e9; s.ev_t = 1e9; s.big_t = 1e9; s.mid_t = 1e9
 	return s
 func run(s, sec: float): for i in int(sec * 30): s.step(1.0 / 30)
 func _init():
@@ -53,7 +53,7 @@ func _init():
 	s = fresh(); s.act(0, "undock", 0); s.pos.y = 0
 	for id in ["medkit", "o2", "antidote", "stim", "flare", "decoy", "bandage", "plate", "fuel", "ammo"]:
 		s.prof(0).bag = [[id, 1]]; s.P.hold = {}; s.crew[0].hp = 20; s.crew[0].air = 20; s.hull = 40; s.fuel = 20; s.ammo = 2; s.act(0, "use", id); ok(s.has(0, id) == 0, "使用 " + id); if id == "fuel": ok(s.fuel == 70, "燃料棒 +50")
-	ok(s.ammo == 27 and s.crew[0].stim > 0 and s.lures.size() == 2, "消耗品效果")
+	ok(s.ammo == 502 and s.crew[0].stim > 0 and s.lures.size() == 2, "消耗品效果")
 	# 每种委托：接 → 做 → 领赏
 	for t in ["haul", "ore", "hunt", "boss", "box", "scan", "fix", "sos", "elite", "clear", "sweep"]:
 		for rep in 6:
@@ -232,6 +232,22 @@ func _init():
 		if g.has("knock"): ok(q.v.length() > 15 and s.mobs[a2].hp < 500, "击退多个")
 		if id == "rail": ok(s.mobs[a2].hp < 500, "贯穿")
 		if g.has("dot"): var hh = q.hp; run(s, 1); ok(s.mobs[a1].hp < hh - 4, "持续伤害 " + id)
+	# 2.3：炮台灯、换炮台、弹药、中型怪物
+	s = fresh(); ok(s.ammo == 1000 and s.mag() == 1000 and s.P.hold.ammo == 6, "开局 1000 发加 6 箱备弹")
+	s.ammo = 100; s.act(0, "load", 0); ok(s.ammo == 600 and s.P.hold.ammo == 5, "一箱 500 发")
+	s.act(0, "undock", 0); s.act(0, "tlight", 0); ok(s.tlit == [true, true], "不在炮台按不了炮台灯")
+	s.lights = false; s.act(0, "seat", 1); ok(s.turret_lit(), "关船灯后炮台灯仍亮"); s.act(0, "tlight", 0); ok(s.tlit == [false, true] and not s.lights and not s.turret_lit(), "炮台灯单独开关")
+	var c3 = S.new(); c3.setup(99); c3.unpack(s.pack()); ok(c3.tlit == [false, true] and c3.crew.size() == 3 and c3.ammo == 600, "炮台灯打包一致")
+	s.act(0, "seat", 2); ok(s.crew[0].st == 2, "直接换到下炮台"); s.act(1, "seat", 1); s.act(0, "seat", 1); ok(s.crew[0].st == 2 and s.crew[1].st == 1, "有人时换不过去")
+	for b in D.BIO.size():
+		s = fresh(); s.act(0, "undock", 0); var got := 0; var cc: Vector2 = D.BIO[b].c + Vector2(0, -170 if b == 0 else 0); s.pos = Vector3(cc.x, s.w.h(cc.x, cc.y) + 25, cc.y)
+		for i in 60: # 从中心往外找一处不在安全区、仍在本海域的位置
+			if not E.safe(s, s.pos) and s.w.biome(s.pos.x, s.pos.z) == b: break
+			var q := cc + Vector2.from_angle(i * 2.4) * (100.0 + i * 4.0); s.pos = Vector3(q.x, s.w.h(q.x, q.y) + 25, q.y)
+		for i in 60: s.mid_t = 0.0; E.mids(s, 0.1); got = maxi(got, s.mobs.size())
+		ok(D.BIO[b].mid.keys().all(func(k): return k in D.MID), "中型表 %d" % b); print("  中型 ", D.BIO[b].n, " ", got, " 安全区 ", E.safe(s, s.pos)); ok(got == 2 + ceili(D.BIO[b].d * 0.5) and not E.safe(s, s.pos), "中型怪物刷到上限 " + D.BIO[b].n)
+	var o3d = fresh().save_data().duplicate(true); o3d.erase("w23"); o3d.ship.ammo = 12.0; o3d.hold = {}; var o3 = S.new(); o3.setup(0, o3d); ok(o3.ammo == 1000 and o3.P.hold.ammo == 6, "旧存档补满弹药")
+	o3d = o3.save_data().duplicate(true); o3d.ship.ammo = 12.0; o3 = S.new(); o3.setup(0, o3d); ok(o3.ammo == 12, "新存档不会重复补弹")
 	# 旧存档
 	var old = fresh().save_data().duplicate(true); old.erase("w21"); old.hold = {"scrap": 3}; var o2 = S.new(); o2.setup(0, old); ok(o2.P.hold.get("welder", 0) == 1 and o2.P.hold.scrap == 3, "2.0 存档可读并补焊枪")
 	print("功能检查 %d 项，失败 %d" % [n, bad])

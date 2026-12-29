@@ -53,7 +53,7 @@ func tick():
 	if f % 90 == 0:
 		if s.fuel < 45: s.act(2, "feed", 0)
 		if s.hull < s.max_hull() * 0.55 and s.P.hold.get("plate", 0) > 0: s.act(2, "fetch", ["plate", 1]); s.act(2, "use", "plate")
-		if s.ammo < 12: s.act(1, "load", 0)
+		if s.ammo < 300: s.act(1, "load", 0)
 	pump_ev()
 func go(t: Vector3, near: float, tmax := 900.0) -> bool:
 	if s.docked >= 0: s.act(0, "undock", 0)

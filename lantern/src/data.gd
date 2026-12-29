@@ -35,6 +35,7 @@ const MOB := [
 	{"n": "回声母", "hp": 45.0, "r": 1.8, "dmg": 0.0, "xp": 9, "gel": 2, "tip": "不伤人，但会在主动声呐上造出假回波"},
 	{"n": "畏光魇", "hp": 95.0, "r": 2.3, "dmg": 15.0, "xp": 16, "gel": 2, "tip": "怕光。船灯或手电一灭，它就扑上来"}]
 const BIG := [WHALE, GULP, SQUID, BONE] # 开阔海域里游荡的巨型怪物，单独计时刷新
+const MID := [RAM, VEIL, SPIT, EEL, MAW, ZAP, INK, BURR, SAW, NOX] # 中型怪物，单独计时刷新
 const LATCH := [VEIL, EEL, CRAWL, TICK, SQUID, LEECH] # 会附着在船上的
 const HARMLESS := [SHOAL, NEST, ECHO]
 const GROUND := [GUARD, LURE, NEST]
@@ -45,21 +46,21 @@ const PASSIVE := [TURT, SHOAL, WHALE]
 # 生态区：中心、海底高度、起伏、危险等级、颜色、雾、植被、怪物权重、资源权重
 const BIO := [
 	{"n": "灯湾浅台", "c": Vector2(0, 1000), "y": -34.0, "a": 9.0, "d": 1, "f": Color("a08f80"), "w": Color("4f6f8c"), "fog": Color("0e3a52"), "fd": 0.9, "fl": [0, 1, 2],
-		"mob": {SHOAL: 5, TURT: 1, RAM: 1, VEIL: 1, TICK: 1}, "big": {WHALE: 1}, "ore": {"scrap": 3, "copper": 4, "gel": 2}},
+		"mob": {SHOAL: 5, TURT: 1, RAM: 1, VEIL: 1, TICK: 1}, "mid": {RAM: 3, VEIL: 2, SAW: 1}, "big": {WHALE: 1}, "ore": {"scrap": 3, "copper": 4, "gel": 2}},
 	{"n": "海笔原野", "c": Vector2(-850, 820), "y": -48.0, "a": 13.0, "d": 2, "f": Color("8f7f9c"), "w": Color("4a5a92"), "fog": Color("16305c"), "fd": 0.9, "fl": [0, 1, 2, 0],
-		"mob": {SHOAL: 4, TURT: 2, VEIL: 3, PUFF: 3, RAM: 1, DART: 1, TICK: 2, ECHO: 2}, "big": {WHALE: 3, GULP: 1}, "ore": {"copper": 3, "gel": 5, "scrap": 1}},
+		"mob": {SHOAL: 4, TURT: 2, VEIL: 3, PUFF: 3, RAM: 1, DART: 1, TICK: 2, ECHO: 2}, "mid": {RAM: 2, VEIL: 2, SAW: 2, INK: 1}, "big": {WHALE: 3, GULP: 1}, "ore": {"copper": 3, "gel": 5, "scrap": 1}},
 	{"n": "雾藻高林", "c": Vector2(0, 230), "y": -62.0, "a": 14.0, "d": 2, "f": Color("6f8a5e"), "w": Color("2f6a5e"), "fog": Color("0f4038"), "fd": 1.35, "fl": [3, 3, 1],
-		"mob": {SHOAL: 3, RAM: 2, LURE: 2, EEL: 2, VEIL: 1, INK: 2, MAW: 1, ECHO: 1}, "big": {WHALE: 2, GULP: 2}, "ore": {"gel": 5, "copper": 2, "lumen": 1}},
+		"mob": {SHOAL: 3, RAM: 2, LURE: 2, EEL: 2, VEIL: 1, INK: 2, MAW: 1, ECHO: 1}, "mid": {INK: 2, MAW: 1, EEL: 2, RAM: 2, SAW: 1}, "big": {WHALE: 2, GULP: 2}, "ore": {"gel": 5, "copper": 2, "lumen": 1}},
 	{"n": "锈骨墓场", "c": Vector2(850, 730), "y": -70.0, "a": 11.0, "d": 3, "f": Color("96705c"), "w": Color("6a4a4e"), "fog": Color("2c2c3c"), "fd": 1.15, "fl": [4, 2],
-		"mob": {CRAWL: 3, RAM: 2, SPIT: 2, SHOAL: 1, NEEDLE: 1, MAW: 2, TICK: 2, BURR: 1, SAW: 2, LEECH: 2}, "big": {WHALE: 1, GULP: 2, BONE: 2}, "ore": {"scrap": 6, "copper": 2, "titan": 2}},
+		"mob": {CRAWL: 3, RAM: 2, SPIT: 2, SHOAL: 1, NEEDLE: 1, MAW: 2, TICK: 2, BURR: 1, SAW: 2, LEECH: 2}, "mid": {MAW: 3, SAW: 3, SPIT: 2, BURR: 2, RAM: 1}, "big": {WHALE: 1, GULP: 2, BONE: 2}, "ore": {"scrap": 6, "copper": 2, "titan": 2}},
 	{"n": "空心山脉", "c": Vector2(-950, -120), "y": -84.0, "a": 20.0, "d": 3, "f": Color("7f8aa0"), "w": Color("4a5676"), "fog": Color("14284c"), "fd": 1.0, "fl": [1, 5],
-		"mob": {LURE: 2, SHADE: 2, RAM: 2, SPIT: 1, SHOAL: 1, DART: 2, BURR: 1, SAW: 1, NOX: 2}, "big": {WHALE: 1, GULP: 2, SQUID: 1}, "ore": {"titan": 4, "copper": 2, "lumen": 3}},
+		"mob": {LURE: 2, SHADE: 2, RAM: 2, SPIT: 1, SHOAL: 1, DART: 2, BURR: 1, SAW: 1, NOX: 2}, "mid": {NOX: 2, BURR: 2, SAW: 2, RAM: 2, MAW: 1, SPIT: 1}, "big": {WHALE: 1, GULP: 2, SQUID: 1}, "ore": {"titan": 4, "copper": 2, "lumen": 3}},
 	{"n": "黑烟矿带", "c": Vector2(950, -260), "y": -104.0, "a": 16.0, "d": 4, "f": Color("5e4a48"), "w": Color("3c3038"), "fog": Color("30222a"), "fd": 1.25, "fl": [6, 6, 2],
-		"mob": {SPIT: 3, GUARD: 1, PUFF: 2, RAM: 2, CRAWL: 2, EEL: 1, BURR: 2, ZAP: 1, LEECH: 2, NOX: 1}, "big": {BONE: 3, GULP: 1}, "ore": {"titan": 4, "obsid": 2, "copper": 2}},
+		"mob": {SPIT: 3, GUARD: 1, PUFF: 2, RAM: 2, CRAWL: 2, EEL: 1, BURR: 2, ZAP: 1, LEECH: 2, NOX: 1}, "mid": {BURR: 3, SPIT: 2, ZAP: 2, RAM: 1, NOX: 1}, "big": {BONE: 3, GULP: 1}, "ore": {"titan": 4, "obsid": 2, "copper": 2}},
 	{"n": "寒盐洼地", "c": Vector2(-700, -1000), "y": -118.0, "a": 10.0, "d": 4, "f": Color("c4d2dc"), "w": Color("7f9fbe"), "fog": Color("244a64"), "fd": 1.2, "fl": [5, 5, 1],
-		"mob": {SHADE: 3, VEIL: 2, LURE: 2, EEL: 2, TURT: 1, ZAP: 3, DART: 1, ECHO: 2, SAW: 2, NOX: 1}, "big": {WHALE: 2, SQUID: 2, BONE: 1}, "ore": {"lumen": 5, "titan": 2, "obsid": 1}},
+		"mob": {SHADE: 3, VEIL: 2, LURE: 2, EEL: 2, TURT: 1, ZAP: 3, DART: 1, ECHO: 2, SAW: 2, NOX: 1}, "mid": {ZAP: 3, EEL: 2, SAW: 2, NOX: 2, VEIL: 1}, "big": {WHALE: 2, SQUID: 2, BONE: 1}, "ore": {"lumen": 5, "titan": 2, "obsid": 1}},
 	{"n": "静默裂谷", "c": Vector2(330, -1050), "y": -182.0, "a": 24.0, "d": 5, "f": Color("4c3f6a"), "w": Color("2c2850"), "fog": Color("0c0c26"), "fd": 1.35, "fl": [7, 7, 1],
-		"mob": {SHADE: 3, SPIT: 2, CRAWL: 2, LURE: 2, PUFF: 2, EEL: 1, MAW: 2, INK: 2, ZAP: 2, NOX: 3, LEECH: 1, ECHO: 1}, "big": {SQUID: 3, GULP: 2, BONE: 1}, "ore": {"obsid": 4, "lumen": 3, "titan": 2}}]
+		"mob": {SHADE: 3, SPIT: 2, CRAWL: 2, LURE: 2, PUFF: 2, EEL: 1, MAW: 2, INK: 2, ZAP: 2, NOX: 3, LEECH: 1, ECHO: 1}, "mid": {MAW: 3, NOX: 3, ZAP: 2, INK: 2, SPIT: 2, BURR: 1}, "big": {SQUID: 3, GULP: 2, BONE: 1}, "ore": {"obsid": 4, "lumen": 3, "titan": 2}}]
 
 # 站点；g 为三种贸易货的价格系数；want 为高价收购的材料
 const ST := [
@@ -88,6 +89,8 @@ const POI_N := {
 const POI_KN := {"st": "站点", "beacon": "信标", "wreck": "沉船", "fac": "废弃设施", "mine": "矿区", "cave": "洞穴", "fall": "鲸落"}
 const POI_COL := {"st": Color("ffc46b"), "beacon": Color("ffe9a0"), "wreck": Color("ff8a6b"), "fac": Color("6fe3cf"), "mine": Color("d6b0ff"), "cave": Color("8fb8ff"), "fall": Color("e8e2d0")}
 
+const CRATE := 500.0 # 一个弹药箱装多少发
+const REARM := 0.03 # 船坞补弹每发灯币
 # 物品：c 类别 p 基准价 s 堆叠 ic 图标
 const IT := {
 	"scrap": {"n": "废料", "c": "mat", "p": 6, "s": 30, "ic": "gear", "d": "通用材料，打捞和搜刮得来"},
@@ -100,7 +103,7 @@ const IT := {
 	"tea": {"n": "海盐茶", "c": "good", "p": 20, "s": 30, "ic": "cargo", "d": "贸易货：归灯港便宜，远站贵"},
 	"parts": {"n": "精密零件", "c": "good", "p": 48, "s": 30, "ic": "cargo", "d": "贸易货：拆船工会便宜"},
 	"glass": {"n": "观测镜片", "c": "good", "p": 90, "s": 30, "ic": "cargo", "d": "贸易货：海笔观测站便宜"},
-	"ammo": {"n": "弹药箱", "c": "ship", "p": 30, "s": 5, "ic": "ammo", "d": "到灯炮舱“装弹”，炮弹 +25"},
+	"ammo": {"n": "弹药箱", "c": "ship", "p": 30, "s": 20, "ic": "ammo", "d": "到灯炮舱“装弹”，炮弹 +500"},
 	"fuel": {"n": "燃料棒", "c": "ship", "p": 40, "s": 5, "ic": "atom", "d": "到反应炉放入，燃料 +50"},
 	"plate": {"n": "船体板", "c": "ship", "p": 45, "s": 5, "ic": "hull", "d": "直接使用，船体 +25"},
 	"medkit": {"n": "急救包", "c": "use", "p": 25, "s": 5, "ic": "med", "d": "生命 +60"},
@@ -164,7 +167,7 @@ const UP := {
 	"engine": {"n": "推进器", "ic": "wheel", "d": "航速 +15%", "c": 180, "m": ["copper", "titan"]},
 	"plating": {"n": "装甲带", "ic": "suit", "d": "船体受伤 -10%", "c": 200, "m": ["scrap", "obsid"]},
 	"reactor": {"n": "反应炉", "ic": "atom", "d": "供电 +18%，燃料消耗 -12%", "c": 200, "m": ["copper", "lumen"]},
-	"gun": {"n": "灯炮", "ic": "gun", "d": "炮伤 +25%，弹仓 +15", "c": 220, "m": ["copper", "obsid"]},
+	"gun": {"n": "灯炮", "ic": "gun", "d": "炮伤 +25%，弹仓 +250", "c": 220, "m": ["copper", "obsid"]},
 	"pump": {"n": "水泵", "ic": "pump", "d": "排水 +35%", "c": 140, "m": ["scrap", "copper"]},
 	"sonar": {"n": "声呐", "ic": "sonar", "d": "探测半径 +20 米，更远就能发现地点", "c": 160, "m": ["copper", "lumen"]},
 	"arm": {"n": "机械臂与货舱", "ic": "cargo", "d": "打捞更远更多，货舱 +40", "c": 160, "m": ["scrap", "titan"]}}

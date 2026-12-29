@@ -29,8 +29,9 @@ var output := 0.6
 var temp := 40.0
 var fuel := 100.0
 var ratio := 1.0
-var ammo := 40.0
+var ammo := 1000.0
 var lights := true
+var tlit := [true, true] # 上、下炮台自己的灯
 var pump := true
 var docked := -1
 var doors := [true, true, true]
@@ -47,6 +48,7 @@ var batt := 100.0 # 备用电池：多余的电充进去，缺电时顶上
 var coil := 0.0 # 放电线圈冷却
 var fire_say := 0.0
 var big_t := 40.0
+var mid_t := 15.0
 var storm := 0.0
 var trader := Vector3.ZERO
 var cruise := false # 巡航：没人掌舵也朝船头前进
@@ -75,7 +77,7 @@ func setup(sd: int, save := {}, q := false) -> void:
 	quick = q
 	leaks.resize(LEAKS)
 	leaks.fill(0.0)
-	P = {"v": 2, "seed": sd, "coins": 120, "xp": 0.0, "hold": {"scrap": 10, "ammo": 2, "fuel": 1, "plate": 1, "medkit": 2, "flare": 3, "welder": 1}, "up": {}, "lit": [0, 0, 0, 0, 0, 0, 0], "fac": {}, "nodes": {}, "poi": {},
+	P = {"v": 2, "seed": sd, "coins": 120, "xp": 0.0, "hold": {"scrap": 10, "ammo": 6, "fuel": 1, "plate": 1, "medkit": 2, "flare": 3, "welder": 1}, "up": {}, "lit": [0, 0, 0, 0, 0, 0, 0], "fac": {}, "nodes": {}, "poi": {},
 		"quests": [], "qid": 1, "board": {}, "bt": {}, "main": 0, "have": 0, "stat": {}, "mile": {}, "boss": {}, "prof": {}, "last": 0, "way": null, "time": 0.0, "slots": {}, "ship": {}}
 	for k in D.UP: P.up[k] = 0
 	for m in D.MILE:
@@ -84,7 +86,11 @@ func setup(sd: int, save := {}, q := false) -> void:
 	for k in save: P[k] = save[k]
 	if not save.is_empty() and not save.has("w21"): P.hold["welder"] = P.hold.get("welder", 0) + 1 # 旧存档补一把焊枪
 	if not save.has("w22"): P.hold["ext"] = P.hold.get("ext", 0) + 1 # 2.2 起有火灾，旧存档补一只灭火器
+	if not save.is_empty() and not save.has("w23"): # 2.3 起弹仓从几十发改成上千发，旧存档装满并补足备弹
+		P.hold["ammo"] = maxi(P.hold.get("ammo", 0), 6)
+		if P.ship.has("ammo"): P.ship["ammo"] = mag()
 	P.w21 = true
+	P.w23 = true
 	P.w22 = true
 	seed_world(P.seed)
 	rng.randomize()
@@ -113,7 +119,10 @@ func save_data() -> Dictionary:
 func up(k: String) -> int: return P.up.get(k, 0)
 func max_hull() -> float: return 100.0 + 30.0 * up("hull")
 func crush() -> float: return 315.0 + 40.0 * up("hull")
-func mag() -> float: return 40.0 + 15.0 * up("gun")
+func mag() -> float: return 1000.0 + 250.0 * up("gun")
+func turret_lit() -> bool: # 有人的炮台亮着灯
+	for c in crew.values(): if c.st in [TURRET, BELLY] and tlit[c.st - 1]: return true
+	return false
 func sonar_r() -> float: return 110.0 + 25.0 * up("sonar")
 func cap() -> int: return 80 + 40 * up("arm")
 func top_speed() -> float: return 7.0 * (1.0 + 0.15 * up("engine"))
@@ -380,6 +389,10 @@ func act(s: int, k: String, a) -> void:
 			ping_t = 0.0
 			ev("click")
 		"lights": lights = not lights; ev("click")
+		"tlight":
+			if c.st in [TURRET, BELLY]:
+				tlit[c.st - 1] = not tlit[c.st - 1]
+				ev("click")
 		"pump": pump = not pump; ev("click")
 		"out": output = clampf(output + float(a), 0.0, 1.0); ev("click")
 		"hatch": _hatch(s, c)
@@ -443,7 +456,7 @@ func act(s: int, k: String, a) -> void:
 		"load":
 			if ammo >= mag(): ev("say", [s, "弹仓已满"])
 			elif spend(s, {"ammo": 1}):
-				ammo = minf(mag(), ammo + 25)
+				ammo = minf(mag(), ammo + D.CRATE)
 				ev("craft")
 			else: ev("say", [s, "没有弹药箱：去工作台制作或到站点买"])
 		"feed":
@@ -550,7 +563,7 @@ func act(s: int, k: String, a) -> void:
 				ev("craft")
 		"refuel":
 			if not hall: return
-			var cost := ceili((100.0 - fuel) * 0.5 + (mag() - ammo) * 0.6)
+			var cost := ceili((100.0 - fuel) * 0.5 + (mag() - ammo) * D.REARM)
 			if P.coins < cost: ev("say", [s, "灯币不够"])
 			elif cost > 0:
 				P.coins -= cost
@@ -858,7 +871,7 @@ func rescue() -> void:
 	water = [0.0, 0.0, 0.0, 0.0]
 	hull = max_hull() * 0.8
 	fuel = maxf(fuel, 60.0)
-	ammo = maxf(ammo, 35.0) # 保底能防身，避免越沉越穷
+	ammo = maxf(ammo, 500.0) # 保底能防身，避免越沉越穷
 	output = 0.6
 	doors = [true, true, true]
 	pump = true
@@ -867,6 +880,7 @@ func rescue() -> void:
 	oxy = [100.0, 100.0, 100.0, 100.0]
 	batt = 100.0
 	big_t = 40.0
+	mid_t = 25.0
 	for i in 4: cond[i] = maxf(cond[i], 80.0)
 	for s in crew:
 		var c: Dictionary = crew[s]
@@ -1112,7 +1126,7 @@ func _crew(dt: float) -> void:
 
 # ---------- 打包 / 解包 ----------
 func pack() -> PackedFloat32Array:
-	var a := PackedFloat32Array([pos.x, pos.y, pos.z, yaw, speed, vy, turn, hull, output, temp, fuel, ratio, ammo, docked, 1.0 if lights else 0.0, 1.0 if pump else 0.0, storm, phase, time, trader.x, trader.y, trader.z, trader_t, 1.0 if cruise else 0.0, sonar, batt, coil])
+	var a := PackedFloat32Array([pos.x, pos.y, pos.z, yaw, speed, vy, turn, hull, output, temp, fuel, ratio, ammo, docked, 1.0 if lights else 0.0, 1.0 if pump else 0.0, storm, phase, time, trader.x, trader.y, trader.z, trader_t, 1.0 if cruise else 0.0, sonar, batt, coil, 1.0 if tlit[0] else 0.0, 1.0 if tlit[1] else 0.0])
 	for d in doors: a.append(1.0 if d else 0.0)
 	for v in water: a.append(v)
 	for v in cond: a.append(v)
@@ -1136,7 +1150,8 @@ func unpack(a: PackedFloat32Array) -> void:
 	hull = a[7]; output = a[8]; temp = a[9]; fuel = a[10]; ratio = a[11]; ammo = a[12]; docked = int(a[13])
 	lights = a[14] > 0.5; pump = a[15] > 0.5; storm = a[16]; phase = int(a[17]); time = a[18]
 	trader = Vector3(a[19], a[20], a[21]); trader_t = a[22]; cruise = a[23] > 0.5; sonar = int(a[24]); batt = a[25]; coil = a[26]
-	var i := 27
+	tlit = [a[27] > 0.5, a[28] > 0.5]
+	var i := 29
 	for k in 3: doors[k] = a[i + k] > 0.5
 	i += 3
 	for k in 4: water[k] = a[i + k]
