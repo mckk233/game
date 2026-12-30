@@ -1,0 +1,4 @@
+.godot/
+signing/
+*.apk
+*.idsig
