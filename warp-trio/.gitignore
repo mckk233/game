@@ -1,0 +1,4 @@
+.godot/
+*.idsig
+dist/*.apk.idsig
+/android/
