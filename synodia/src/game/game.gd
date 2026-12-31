@@ -56,7 +56,9 @@ var _win_t := 0.0
 # —— 自动测试 ——
 var bot: Bot
 
-func setup(level: LevelData, snap: Array, poses: Array) -> void:
+func setup(level: LevelData, snap: Array, poses: Array, gen := 1) -> void:
+	_epoch = [gen * 10000, gen * 10000, gen * 10000]
+	_sent_epoch = _epoch.duplicate()
 	lv = level
 	core = PuzzleCore.new(lv)
 	world = World.new()
@@ -99,22 +101,22 @@ func setup(level: LevelData, snap: Array, poses: Array) -> void:
 		_on_poses(poses)
 		for b in 3:
 			avatars[b].position = _tgt[b].p
-	Net.act.connect(_host_act)
-	Net.cell.connect(_host_cell)
-	Net.pose.connect(_host_pose)
-	Net.reset_requested.connect(_host_reset)
-	Net.state.connect(_on_state)
-	Net.poses.connect(_on_poses)
-	Net.pinged.connect(_on_ping)
-	Net.won.connect(_on_won)
-	Net.roster_changed.connect(_on_roster)
+	for c in _wires():
+		c[0].connect(c[1])
+	Net.late_provider = Callable()
 	if Net.is_host():
 		Net.late_provider = func(): return [_state(), _pack_poses()]
 	_on_roster()
 	hud.intro()
 
+func _wires() -> Array:
+	return [[Net.act, _host_act], [Net.cell, _host_cell], [Net.pose, _host_pose], [Net.reset_requested, _host_reset], [Net.state, _on_state], [Net.poses, _on_poses], [Net.pinged, _on_ping], [Net.won, _on_won], [Net.roster_changed, _on_roster]]
+
 func _exit_tree() -> void:
-	Net.late_provider = Callable()
+	# 换关时旧的一局要到帧末才释放，必须立刻断开，否则会收到下一关的状态
+	for c in _wires():
+		if c[0].is_connected(c[1]):
+			c[0].disconnect(c[1])
 
 func _spawn_yaw(b: int) -> float:
 	# 出生时面向关卡中心
@@ -171,7 +173,7 @@ func _move_me(dt: float) -> void:
 			_push_t = -0.4
 			var t := _dominant(core.cell_of(me), w)
 			if t != NO and core.can_dismount(me, t):
-				Net.send_act(me, ["dismount", t])
+				_send(["dismount", t])
 		return
 	if locked > 0.0:
 		w = Vector2.ZERO
@@ -231,7 +233,7 @@ func _pose_avatars(dt: float) -> void:
 	if riding():
 		mover.p = avatars[me].position
 	for b in 3:
-		avatars[b].set_first_person(b == me and view == 1)
+		avatars[b].set_first_person(b == me and (view == 1 or view == 0 and _cam_d < 0.36))
 
 # ———————————————————————— 镜头 ————————————————————————
 
@@ -243,6 +245,8 @@ func look(d: Vector2) -> void:
 	pitch = clampf(pitch - d.y * 0.0045 * Prefs.look_sens, -1.25, 1.0)
 
 func _camera(dt: float) -> void:
+	world.cutaway = view == 2
+	scenery.sun.shadow_enabled = view != 2 # 俯瞰是用来想事情的，不让阴影遮住地面
 	if view == 2:
 		var c := world.center()
 		var sz := Vector2(lv.w, lv.h) * World.T
@@ -394,7 +398,10 @@ func do_act(n: String) -> void:
 			hud.toast(place_block)
 		return
 	var op: Array = acts[n]
-	Net.send_act(me, op)
+	_send(op)
+
+func _send(op: Array) -> void:
+	Net.send_act(me, [_epoch[me], op])
 
 func ping() -> void:
 	# 从屏幕中心投射到第一个碰到的面
@@ -444,7 +451,11 @@ func _on_roster() -> void:
 					mover.warp(world, c)
 	for b in 3:
 		var o: int = Net.owner_of[b]
-		avatars[b].name_tag.text = Net.names.get(o, "") if o != 0 else "（无人）"
+		if Net.is_host() and o == 0 and core.body_cell[b] != NO and world.cell_at(_tgt[b].p) == core.body_cell[b]:
+			# 没人控制的身体原地站好，不要吸附到格子中心
+			_idle[b].cell = core.body_cell[b]
+			_idle[b].p = _tgt[b].p
+		avatars[b].name_tag.text = Net.names.get(o, "") if o != 0 else ("" if Net.solo else "（无人）")
 		if b == me:
 			avatars[b].name_tag.text = ""
 	hud.roster()
@@ -555,6 +566,8 @@ func _host_cell(peer: int, b: int, c) -> void:
 	if not _host_owner(peer, b):
 		return
 	if c[1] != _epoch[b]:
+		if bot:
+			print("  过期 %s 身体%d 目标%d 编号%d 现%d" % [lv.id, b, c[0], c[1], _epoch[b]])
 		return
 	var to: int = c[0]
 	var cur := core.body_cell[b]
@@ -563,6 +576,8 @@ func _host_cell(peer: int, b: int, c) -> void:
 	var before := core.snapshot()
 	var dg := core.danger()
 	if not core.neighbors(cur).has(to) or not (core.step_ok(cur, to, core.body_hold[b] != NO, dg) or dg[to] == 1 and core.walkable(to, core.body_hold[b] != NO, _none())):
+		if bot:
+			print("  退回 %s 身体%d %d→%d 手持%d 高差%d 门%s" % [lv.id, b, cur, to, core.body_hold[b], core.surf(to) - core.surf(cur), core.gate_ok(to)])
 		_epoch[b] += 1
 		_why[b] = "eject"
 		if b == me:
@@ -581,9 +596,10 @@ func _none() -> PackedByteArray:
 	z.resize(core.n)
 	return z
 
-func _host_act(peer: int, b: int, op: Array) -> void:
-	if not _host_owner(peer, b) or op.is_empty():
+func _host_act(peer: int, b: int, m: Array) -> void:
+	if not _host_owner(peer, b) or m.size() < 2 or m[0] != _epoch[b]:
 		return
+	var op: Array = m[1]
 	var before := core.snapshot()
 	var ok := false
 	match op[0]:

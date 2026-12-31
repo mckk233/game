@@ -72,8 +72,9 @@ low = spectral(1.7, 1, 64, 3)
 fine = spectral(0.8, 12, 512, 4)
 veins = warp(ridged(5, 1.5, 2, 40, 9), wx, wy, 190) * norm(spectral(1.8, 1, 12, 6)) ** 1.4
 veins = np.maximum(veins, .5 * warp(ridged(7, 1.4, 5, 90, 12), wy, wx, 90) * norm(spectral(1.8, 1, 20, 8)) ** 2)
-d1, d2 = worley(26, 9)
-pits = np.clip(1 - warp(d1, wx, wy, 40) * 4.2, 0, 1) * (spectral(1.2, 3, 40, 10) > .55)
+d1, d2 = worley(46, 9)
+patch = np.clip((spectral(1.4, 2, 24, 10) - .62) * 5, 0, 1)
+pits = np.clip(1 - warp(d1, fine, wy, 26) * (3.4 + 5 * low), 0, 1) * patch
 e1, e2 = worley(5, 11)
 cracks = np.clip(1 - (warp(e2 - e1, spectral(1.1, 4, 200, 12), spectral(1.1, 4, 200, 13), 70)) * 42, 0, 1) * (low > .55)
 wear = np.maximum(gaussian_filter(pits, 1.2, mode='wrap'), cracks)

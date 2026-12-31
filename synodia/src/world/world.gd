@@ -26,6 +26,10 @@ var _conds := [] ## {node, toks}
 var _beams: Array[MeshInstance3D] = []
 var _beam_n := 0
 var _gaze := []
+var _tall: Node3D ## 墙体等高物，俯瞰时压矮成剖面
+var _tall_parts := [] ## 单独压矮的构件（根部在原点）
+var _cut := 1.0
+var cutaway := false
 var _anim := [] ## 物品动画 {from, t, dur, arc}
 var _item_cell_old: PackedInt32Array = []
 var _sig_glyph := []
@@ -178,6 +182,8 @@ func _spans_x(c: int) -> bool:
 	return e >= s
 
 func _build_static() -> void:
+	_tall = Node3D.new()
+	add_child(_tall)
 	var ancient := []
 	var modern := []
 	var fa := []
@@ -247,21 +253,21 @@ func _build_static() -> void:
 	for k in blk:
 		Shapes.multi(self, Shapes.block(Vector3(T * 0.96, k * H + 0.2, T * 0.96), 0.12), Mats.marble(), blk[k])
 	var ws := Shapes.block(Vector3(T, wall_h + 0.3, T), 0.02)
-	Shapes.multi(self, ws, Mats.marble(), ancient)
-	Shapes.multi(self, ws, Mats.concrete(), modern)
+	Shapes.multi(_tall, ws, Mats.marble(), ancient)
+	Shapes.multi(_tall, ws, Mats.concrete(), modern)
 	var cap := []
 	var plinth := []
 	for t in ancient:
 		cap.append(t.translated(Vector3.UP * (wall_h + 0.3)))
 		plinth.append(t.translated(Vector3.UP * 0.3))
-	Shapes.multi(self, Shapes.block(Vector3(T + 0.24, 0.28, T + 0.24), 0.05), Mats.marble_plain(), cap)
+	Shapes.multi(_tall, Shapes.block(Vector3(T + 0.24, 0.28, T + 0.24), 0.05), Mats.marble_plain(), cap)
 	Shapes.multi(self, Shapes.block(Vector3(T + 0.12, 0.32, T + 0.12), 0.04), Mats.marble_plain(), plinth)
 	var mcap := []
 	for t in modern:
 		mcap.append(t.translated(Vector3.UP * (wall_h + 0.3)))
-	Shapes.multi(self, Shapes.block(Vector3(T + 0.02, 0.08, T + 0.02), 0.02), Mats.dark_steel(), mcap)
-	Shapes.multi(self, Shapes.cyl(0.045, 0.045, wall_h, 10), Mats.dark_steel(), bars)
-	Shapes.multi(self, Shapes.block(Vector3(T, 0.08, 0.1), 0.01), Mats.bronze(), rails)
+	Shapes.multi(_tall, Shapes.block(Vector3(T + 0.04, 0.1, T + 0.04), 0.02), Mats.coping(), mcap)
+	Shapes.multi(_tall, Shapes.cyl(0.045, 0.045, wall_h, 10), Mats.dark_steel(), bars)
+	Shapes.multi(_tall, Shapes.block(Vector3(T, 0.08, 0.1), 0.01), Mats.bronze(), rails)
 	Shapes.multi(self, Shapes.block(Vector3(T, 0.02, T), 0.0), Mats.water(), wat, false)
 	for c in lv.cells.size():
 		if lv.cells[c].veil:
@@ -273,7 +279,7 @@ func _veil(c: int) -> void:
 	var p := pos(c, lv.cells[c].h * H)
 	var isv := func(o): return lv.cells[o].veil
 	var alone := not (_is(c, 1, 0, isv) or _is(c, -1, 0, isv) or _is(c, 0, 1, isv) or _is(c, 0, -1, isv))
-	var tint := Shapes.inst(self, Shapes.block(Vector3(T * 0.98, 0.02, T * 0.98), 0.0), Mats.ghost(Color(0.32, 0.1, 0.5, 1.0) * 0.55), p, Vector3.ZERO, false)
+	var tint := Shapes.inst(self, Shapes.block(Vector3(T * 0.98, 0.02, T * 0.98), 0.0), Mats.ghost(Color(0.32, 0.1, 0.5, 1.0) * 0.5), p + Vector3.UP * 0.03, Vector3.ZERO, false)
 	tint.name = "veiltint"
 	var hh := minf(2.9, wall_h)
 	var pl := PlaneMesh.new()
@@ -288,9 +294,17 @@ func _veil(c: int) -> void:
 			if alone and n > 0 and _spans_x(c) == (d.y != 0) and _corridor(c):
 				continue
 			var off := 0.0 if alone and _corridor(c) else T * 0.5 - 0.03
-			var mi := Shapes.inst(self, pl, m, p + Vector3(d.x * off, hh * 0.5, d.y * off), Vector3(0, PI / 2 if d.x != 0 else 0.0, 0), false)
+			var mi := Shapes.inst(_stub(p + Vector3(d.x * off, 0, d.y * off)), pl, m, Vector3.UP * hh * 0.5, Vector3(0, PI / 2 if d.x != 0 else 0.0, 0), false)
 			mi.sorting_offset = 1.0
 			n += 1
+
+## 根部在地面、俯瞰时会被压矮的挂点
+func _stub(p: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.position = p
+	add_child(n)
+	_tall_parts.append(n)
+	return n
 
 func _corridor(c: int) -> bool:
 	var a := _is(c, 1, 0, _solid) and _is(c, -1, 0, _solid)
@@ -300,7 +314,7 @@ func _corridor(c: int) -> bool:
 var _vm: ShaderMaterial
 func _shared_veil() -> ShaderMaterial:
 	if _vm == null:
-		_vm = Mats.field(Mats.VEIL, 1, 1.0)
+		_vm = Mats.field(Mats.VEIL, 1, 0.9)
 	return _vm
 
 func _goal(c: int) -> void:
@@ -359,11 +373,11 @@ func _build_gate(d: int) -> void:
 		var sx := _spans_x(c)
 		var rot := Vector3(0, 0.0 if sx else PI / 2, 0)
 		if stone:
-			var s := Shapes.inst(self, Shapes.block(Vector3(T - 0.04, wall_h, 1.3), 0.06), Mats.marble_plain(), p, rot)
+			var s := Shapes.inst(_stub(p), Shapes.block(Vector3(T - 0.04, wall_h, 1.3), 0.06), Mats.marble_plain(), Vector3.ZERO, rot)
 			for o in [-0.66, 0.66]:
 				Shapes.inst(s, Shapes.block(Vector3(T * 0.7, 0.1, 0.05), 0.01), Mats.bronze(), Vector3(0, 0.55, o))
 				Shapes.inst(s, Shapes.block(Vector3(T * 0.7, 0.1, 0.05), 0.01), Mats.bronze(), Vector3(0, 2.3, o))
-			s.set_meta("y", p.y)
+			s.set_meta("y", 0.0)
 			g.slabs.append(s)
 			Shapes.inst(self, Shapes.block(Vector3(T, 0.03, 1.5), 0.005), Mats.bronze(), p, rot)
 		else:
@@ -371,11 +385,12 @@ func _build_gate(d: int) -> void:
 			pl.orientation = PlaneMesh.FACE_Z
 			pl.size = Vector2(T, wall_h)
 			var b := Basis.from_euler(rot)
+			var st := _stub(p)
 			for o in [-0.7, 0.7]:
-				Shapes.inst(self, pl, m, p + b * Vector3(0, wall_h * 0.5, o), rot, false)
+				Shapes.inst(st, pl, m, b * Vector3(0, wall_h * 0.5, o), rot, false)
 				Shapes.inst(self, Shapes.block(Vector3(T, 0.05, 0.1), 0.01), Mats.steel(), p + b * Vector3(0, 0, o), rot)
 				for sd in [-1.0, 1.0]:
-					Shapes.inst(self, Shapes.block(Vector3(0.08, wall_h, 0.16), 0.01), Mats.dark_steel(), p + b * Vector3(sd * (T * 0.5 - 0.02), 0, o), rot)
+					Shapes.inst(st, Shapes.block(Vector3(0.08, wall_h, 0.16), 0.01), Mats.dark_steel(), b * Vector3(sd * (T * 0.5 - 0.02), 0, o), rot)
 	var mid := Vector3.ZERO
 	for c in dv.cells:
 		mid += pos(c, lv.cells[c].h * H) / dv.cells.size()
@@ -724,6 +739,7 @@ func sync(instant := false) -> void:
 		p.mat.emission = col
 		p.mat.emission_energy_multiplier = 3.0 if dn else 0.4
 		p.l.modulate = col.lerp(Color.WHITE, 0.2)
+		p.l.position.y = p.y + (2.45 if core.body_cell.has(p.c) else 1.25)
 		var g: String = _sig_glyph[_sig_of("plate", p.i)]
 		if pl.chronos:
 			p.l.text = "日晷" + (" 停" if dn else "")
@@ -789,7 +805,7 @@ func _pose_gate(g: Dictionary) -> void:
 	else:
 		g.mat.set_shader_parameter("open", g.v)
 
-func _beam(a: Vector3, b: Vector3, col: Color, r := 0.085, power := 1.0, dash := 0.0) -> void:
+func _beam(a: Vector3, b: Vector3, col: Color, r := 0.1, power := 1.0, dash := 0.0) -> void:
 	if a.distance_to(b) < 0.02:
 		return
 	if _beam_n >= _beams.size():
@@ -865,6 +881,12 @@ func _process(dt: float) -> void:
 	_t += dt
 	if core == null:
 		return
+	var cut := 0.22 if cutaway else 1.0
+	if _cut != cut:
+		_cut = move_toward(_cut, cut, dt * 3.0)
+		_tall.scale.y = _cut
+		for q in _tall_parts:
+			q.scale.y = _cut
 	for g in _gates:
 		var tg := 1.0 if core.is_on(g.d) else 0.0
 		if g.v != tg:
@@ -905,8 +927,16 @@ func _process(dt: float) -> void:
 
 func _face(n: Node3D, cp: Vector3, top_down: bool, up: Vector3) -> void:
 	if top_down:
-		n.global_basis = Basis(up.cross(Vector3.UP).normalized(), up, Vector3.UP).orthonormalized() if absf(up.y) < 0.99 else n.global_basis
+		# 俯瞰时放大并朝天，盖过墙体，当作平面图上的标注
+		n.global_basis = Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP).scaled(Vector3.ONE * 2.1)
+		for l in ([n] if n is Label3D else n.get_children()):
+			if l is Label3D:
+				l.no_depth_test = true
 		return
+	if n.scale.x > 1.5:
+		for l in ([n] if n is Label3D else n.get_children()):
+			if l is Label3D:
+				l.no_depth_test = false
 	var d := cp - n.global_position
 	d.y *= 0.4
 	if d.length() > 0.1:

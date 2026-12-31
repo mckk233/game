@@ -6,7 +6,7 @@ signal roster_changed
 signal connected
 signal connect_failed(reason: String)
 signal disconnected(reason: String)
-signal start_level(id: String, snap: Array, poses: Array)
+signal start_level(id: String, snap: Array, poses: Array, gen: int)
 signal to_lobby
 signal state(snap: Array, events: Array)
 signal poses(data: Array)
@@ -26,8 +26,10 @@ var hosting := false
 var active := false ## 处于房间中（含单机）
 var solo := false
 var names := {} ## peer -> 名字
+var uids := {} ## peer -> 本机标识
 var owner_of := [0, 0, 0] ## 每个身体由哪个 peer 控制；0 = 无人
 var level_id := ""
+var gen := 0 ## 第几局；用来丢弃上一局迟到的消息
 var discovery := Discovery.new()
 var _last_ip := ""
 var _retry := 0
@@ -47,12 +49,16 @@ func me() -> int:
 func is_host() -> bool:
 	return solo or hosting
 
+## 客户端此刻能否向主机发消息（断线重连期间不能）
+func online() -> bool:
+	return is_host() or multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
 # ———— 建立 / 加入 ————
 
 func host() -> String:
 	leave()
 	var p := ENetMultiplayerPeer.new()
-	var e := p.create_server(port, 2)
+	var e := p.create_server(port, 5) # 多留几个连接位：掉线的旧连接超时之前，本人就能重新进来
 	if e != OK:
 		return "无法监听端口 %d（%s）" % [port, error_string(e)]
 	p.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
@@ -85,10 +91,15 @@ func _connect() -> String:
 	if e != OK:
 		return "地址无效：%s" % _last_ip
 	p.host.compress(ENetConnection.COMPRESS_RANGE_CODER)
+	if p.get_peer(1):
+		p.get_peer(1).set_timeout(32, 4000, 8000) # 连不上时几秒内就给出结果
 	multiplayer.multiplayer_peer = p
 	return ""
 
 func leave() -> void:
+	if hosting and names.size() > 1:
+		sv_refuse.rpc("主机关闭了房间")
+		(multiplayer.multiplayer_peer as ENetMultiplayerPeer).host.flush()
 	_want = false
 	_retry = 0
 	discovery.stop()
@@ -99,6 +110,7 @@ func leave() -> void:
 	solo = false
 	active = false
 	names = {}
+	uids = {}
 	owner_of = [0, 0, 0]
 	level_id = ""
 
@@ -116,7 +128,7 @@ func _on_peer(id: int) -> void:
 func _on_connected() -> void:
 	active = true
 	_retry = 0
-	cl_hello.rpc_id(1, VERSION, Prefs.player_name)
+	cl_hello.rpc_id(1, VERSION, Prefs.player_name, Prefs.uid)
 
 func _on_failed() -> void:
 	if _want and _retry > 0 and _retry < 6:
@@ -141,9 +153,10 @@ func _reconnect() -> void:
 		_connect()
 
 func _on_peer_lost(id: int) -> void:
-	if not hosting:
+	if not hosting or not names.has(id):
 		return
 	names.erase(id)
+	uids.erase(id)
 	for b in 3:
 		if owner_of[b] == id:
 			owner_of[b] = 0
@@ -154,15 +167,28 @@ func _push_roster() -> void:
 	roster_changed.emit()
 
 @rpc("any_peer", "reliable")
-func cl_hello(ver: int, nm: String) -> void:
+func cl_hello(ver: int, nm: String, uid: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if ver != VERSION:
 		sv_refuse.rpc_id(id, "游戏版本不一致，请三人安装同一个安装包")
 		return
-	names[id] = nm.substr(0, 12)
-	var b := owner_of.find(0)
-	if b >= 0:
+	# 同一台手机重新连上来：直接接回原来的身体，不必等旧连接超时
+	for old in uids.keys():
+		if uids[old] == uid and old != id:
+			for k in 3:
+				if owner_of[k] == old:
+					owner_of[k] = id
+			names.erase(old)
+			uids.erase(old)
+			multiplayer.multiplayer_peer.disconnect_peer(old, true)
+	if not owner_of.has(id):
+		var b := owner_of.find(0)
+		if b < 0:
+			sv_refuse.rpc_id(id, "房间已经满三个人了")
+			return
 		owner_of[b] = id
+	names[id] = nm.substr(0, 12)
+	uids[id] = uid
 	_push_roster()
 	if level_id != "":
 		_late_join.call_deferred(id)
@@ -171,7 +197,7 @@ var late_provider := Callable() ## 返回 [snap, poses]
 func _late_join(id: int) -> void:
 	if late_provider.is_valid():
 		var r: Array = late_provider.call()
-		sv_start.rpc_id(id, level_id, r[0], r[1])
+		sv_start.rpc_id(id, level_id, r[0], r[1], gen)
 
 @rpc("authority", "reliable")
 func sv_refuse(why: String) -> void:
@@ -192,14 +218,16 @@ func sv_roster(nm: Dictionary, ow: Array) -> void:
 
 func broadcast_start(id: String, snap: Array, ps: Array) -> void:
 	level_id = id
+	gen += 1
 	if not solo:
-		sv_start.rpc(id, snap, ps)
-	start_level.emit(id, snap, ps)
+		sv_start.rpc(id, snap, ps, gen)
+	start_level.emit(id, snap, ps, gen)
 
 @rpc("authority", "reliable")
-func sv_start(id: String, snap: Array, ps: Array) -> void:
+func sv_start(id: String, snap: Array, ps: Array, g: int) -> void:
 	level_id = id
-	start_level.emit(id, snap, ps)
+	gen = g
+	start_level.emit(id, snap, ps, g)
 
 func broadcast_lobby() -> void:
 	level_id = ""
@@ -242,7 +270,7 @@ func sv_win() -> void:
 func send_act(body: int, op: Array) -> void:
 	if is_host():
 		act.emit(me(), body, op)
-	else:
+	elif online():
 		cl_act.rpc_id(1, body, op)
 
 @rpc("any_peer", "reliable")
@@ -252,7 +280,7 @@ func cl_act(body: int, op: Array) -> void:
 func send_cell(body: int, c: Array) -> void:
 	if is_host():
 		cell.emit(me(), body, c)
-	else:
+	elif online():
 		cl_cell.rpc_id(1, body, c)
 
 @rpc("any_peer", "reliable")
@@ -260,7 +288,7 @@ func cl_cell(body: int, c: Array) -> void:
 	cell.emit(multiplayer.get_remote_sender_id(), body, c)
 
 func send_pose(body: int, p: Array) -> void:
-	if not is_host():
+	if not is_host() and online():
 		cl_pose.rpc_id(1, body, p)
 
 @rpc("any_peer", "unreliable_ordered", "call_remote", 1)
@@ -270,7 +298,7 @@ func cl_pose(body: int, p: Array) -> void:
 func send_reset() -> void:
 	if is_host():
 		reset_requested.emit(me())
-	else:
+	elif online():
 		cl_reset.rpc_id(1)
 
 @rpc("any_peer", "reliable")
@@ -279,7 +307,7 @@ func cl_reset() -> void:
 
 func send_ping(slot: int, at: Vector3) -> void:
 	pinged.emit(slot, at)
-	if not solo:
+	if not solo and online():
 		any_ping.rpc(slot, at)
 
 @rpc("any_peer", "reliable")
@@ -290,7 +318,7 @@ func any_ping(slot: int, at: Vector3) -> void:
 func take_body(b: int) -> void:
 	if is_host():
 		_take(me(), b)
-	else:
+	elif online():
 		cl_take.rpc_id(1, b)
 
 @rpc("any_peer", "reliable")

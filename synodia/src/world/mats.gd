@@ -40,6 +40,9 @@ static func marble_plain() -> ShaderMaterial:
 static func concrete() -> ShaderMaterial:
 	return stone("concrete", {"base": Color(0.42, 0.43, 0.44), "dark": Color(0.27, 0.28, 0.3), "vein_amt": 0.05, "wear_amt": 0.35, "joint": Vector2(2.0, 1.2), "joint_amt": 0.8, "rough_lo": 0.35, "rough_hi": 0.7, "normal_amt": 0.35, "grime": 0.35})
 
+static func coping() -> ShaderMaterial:
+	return stone("coping", {"base": Color(0.5, 0.5, 0.5), "dark": Color(0.36, 0.36, 0.37), "vein_amt": 0.05, "wear_amt": 0.3, "rough_lo": 0.6, "rough_hi": 0.9, "normal_amt": 0.35, "grime": 0.0})
+
 static func floor_a() -> ShaderMaterial:
 	return stone("floor_a", {"base": Color(0.72, 0.68, 0.6), "dark": Color(0.47, 0.42, 0.35), "vein_amt": 0.25, "rough_lo": 0.4, "rough_hi": 0.8, "moss_amt": 0.2})
 

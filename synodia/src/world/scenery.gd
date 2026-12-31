@@ -5,12 +5,12 @@ extends Node3D
 const DAYS := {
 	1: {"zen": Color(0.2, 0.4, 0.68), "hor": Color(0.93, 0.8, 0.64), "sun": Color(1.0, 0.86, 0.66), "el": 28.0, "az": -50.0, "e": 1.5, "cover": 0.42, "fog": Color(0.85, 0.76, 0.64)},
 	2: {"zen": Color(0.15, 0.36, 0.68), "hor": Color(0.74, 0.82, 0.86), "sun": Color(1.0, 0.96, 0.88), "el": 52.0, "az": 35.0, "e": 1.6, "cover": 0.35, "fog": Color(0.72, 0.78, 0.82)},
-	3: {"zen": Color(0.2, 0.24, 0.42), "hor": Color(0.85, 0.5, 0.34), "sun": Color(1.0, 0.62, 0.36), "el": 13.0, "az": 60.0, "e": 1.35, "cover": 0.52, "fog": Color(0.62, 0.45, 0.4)},
+	3: {"zen": Color(0.2, 0.24, 0.42), "hor": Color(0.85, 0.5, 0.34), "sun": Color(1.0, 0.62, 0.36), "el": 21.0, "az": 60.0, "e": 1.7, "cover": 0.45, "fog": Color(0.62, 0.45, 0.4), "amb": 1.7},
 	4: {"zen": Color(0.18, 0.4, 0.6), "hor": Color(0.86, 0.86, 0.78), "sun": Color(1.0, 0.92, 0.78), "el": 40.0, "az": 140.0, "e": 1.55, "cover": 0.6, "fog": Color(0.76, 0.78, 0.74)},
 	5: {"zen": Color(0.3, 0.36, 0.44), "hor": Color(0.68, 0.7, 0.7), "sun": Color(0.92, 0.94, 1.0), "el": 48.0, "az": -110.0, "e": 1.1, "cover": 0.85, "fog": Color(0.6, 0.64, 0.66)},
 	6: {"zen": Color(0.13, 0.3, 0.5), "hor": Color(0.95, 0.68, 0.42), "sun": Color(1.0, 0.76, 0.46), "el": 20.0, "az": 100.0, "e": 1.5, "cover": 0.5, "fog": Color(0.8, 0.62, 0.45)},
-	7: {"zen": Color(0.09, 0.13, 0.3), "hor": Color(0.5, 0.42, 0.55), "sun": Color(0.85, 0.72, 0.9), "el": 16.0, "az": -140.0, "e": 1.0, "cover": 0.45, "fog": Color(0.36, 0.32, 0.45), "stars": 0.5},
-	8: {"zen": Color(0.015, 0.03, 0.08), "hor": Color(0.1, 0.16, 0.26), "sun": Color(0.6, 0.72, 1.0), "el": 38.0, "az": 25.0, "e": 0.75, "cover": 0.4, "fog": Color(0.07, 0.1, 0.17), "stars": 1.2},
+	7: {"zen": Color(0.09, 0.13, 0.3), "hor": Color(0.5, 0.42, 0.55), "sun": Color(0.85, 0.72, 0.9), "el": 16.0, "az": -140.0, "e": 1.2, "cover": 0.45, "fog": Color(0.36, 0.32, 0.45), "stars": 0.5, "amb": 1.4},
+	8: {"zen": Color(0.015, 0.03, 0.08), "hor": Color(0.1, 0.16, 0.26), "sun": Color(0.6, 0.72, 1.0), "el": 38.0, "az": 25.0, "e": 1.15, "cover": 0.4, "fog": Color(0.07, 0.1, 0.17), "stars": 1.2, "amb": 2.4},
 }
 
 var env: Environment
@@ -35,7 +35,7 @@ func build(world: World, wid: int) -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
+	env.ambient_light_energy = d.get("amb", 0.9)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.15
@@ -48,10 +48,10 @@ func build(world: World, wid: int) -> void:
 	env.fog_density = 0.0035
 	env.fog_sky_affect = 0.0
 	env.fog_sun_scatter = 0.15
-	env.ssao_enabled = true
-	env.ssao_radius = 1.2
-	env.ssao_intensity = 2.2
-	env.ssil_enabled = false
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		env.ssao_enabled = true
+		env.ssao_radius = 1.2
+		env.ssao_intensity = 2.2
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -65,8 +65,18 @@ func build(world: World, wid: int) -> void:
 	sun.shadow_blur = 1.2
 	sun.light_angular_distance = 0.6
 	add_child(sun)
+	apply_quality()
 	_terrain(world)
 	_ruins(world, wid)
+
+func apply_quality() -> void:
+	var q := Prefs.quality
+	var vp := get_viewport()
+	vp.scaling_3d_scale = [0.6, 0.85, 1.0][q]
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
+	sun.directional_shadow_mode = [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][q]
+	sun.directional_shadow_max_distance = [40.0, 55.0, 80.0][q]
 
 func _terrain(w: World) -> void:
 	var sx := w.lv.w * World.T

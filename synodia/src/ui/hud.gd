@@ -22,7 +22,10 @@ var _marks := []
 var _panel: Control
 var _key_wish := Vector2.ZERO
 var _won := false
+var _inl := 0.0 ## 左右安全边距
+var _inr := 0.0
 var _intro_t := 0.0
+var _plate := Ui.box(Color(0.03, 0.04, 0.06, 0.5), Color(1, 0.9, 0.7, 0.12), 8, 1, 0)
 
 func _ready() -> void:
 	layer = 5
@@ -34,8 +37,18 @@ func _ready() -> void:
 
 # ———————————————————————— 布局 ————————————————————————
 
+func _safe() -> void:
+	var w := Vector2(DisplayServer.window_get_size())
+	if w.x < 1 or OS.get_name() != "Android":
+		return
+	var r := DisplayServer.get_display_safe_area()
+	var k := pad.size.x / w.x
+	_inl = maxf(0.0, r.position.x * k)
+	_inr = maxf(0.0, (w.x - r.end.x) * k)
+
 func _layout() -> void:
-	var s := pad.size
+	_safe()
+	var s := pad.size - Vector2(_inr, 0)
 	var a := game.acts
 	var h := game.hold()
 	_btns = {}
@@ -239,19 +252,20 @@ func _draw_pad() -> void:
 		var k := _flash_t / 0.9
 		pad.draw_rect(Rect2(Vector2.ZERO, s), Color(_flash, 0.55 * k * k))
 	# 标题
-	_text(Vector2(28, 34), "%s　%s" % [game.lv.id, game.lv.title], 24, Color(1, 0.95, 0.85, 0.9), true, false)
+	pad.draw_style_box(_plate, Rect2(14 + _inl, 12, 236, 134))
+	_text(Vector2(28 + _inl, 34), "%s　%s" % [game.lv.id, game.lv.title], 24, Color(1, 0.95, 0.85, 0.9), true, false)
 	for b in 3:
 		var o: int = Net.owner_of[b]
 		var nm: String = "你" if b == game.me else (Net.names.get(o, "") if o != 0 else "无人")
 		var y := 70 + b * 27
-		pad.draw_circle(Vector2(38, y), 8, Color(Mats.BODY[b], 1.0 if o != 0 else 0.35), true, -1, true)
+		pad.draw_circle(Vector2(38 + _inl, y), 8, Color(Mats.BODY[b], 1.0 if o != 0 else 0.35), true, -1, true)
 		var st := ""
 		var h := game.core.body_hold[b]
 		if h != PuzzleCore.NO:
 			st = " · " + ["石匣", "干扰器", "连接器", "火种"][game.core.kind(h)]
 		if game.core.body_ride[b] != PuzzleCore.NO:
 			st += " · 被托起"
-		_text(Vector2(56, y), nm + st, 17, Color(0.95, 0.95, 0.95, 0.85 if o != 0 else 0.45), false, false)
+		_text(Vector2(56 + _inl, y), nm + st, 17, Color(0.95, 0.95, 0.95, 0.85 if o != 0 else 0.45), false, false)
 	if _panel != null and not _won:
 		return
 	# 连线标记
@@ -276,6 +290,14 @@ func _draw_pad() -> void:
 			pad.draw_line(p + Vector2(-9, 9), p + Vector2(9, -9), Color(1, 1, 1, 0.6), 2.5, true)
 	if game.view == 1 or not game.links.is_empty() and game.view != 2:
 		pad.draw_circle(s * 0.5, 3.5, Color(1, 1, 1, 0.7), true, -1, true)
+	if game.view == 2:
+		for b in 3:
+			var p = _screen(game.avatars[b].position + Vector3.UP * 0.9)
+			if p != null:
+				pad.draw_arc(p, 17, 0, TAU, 32, Color(0, 0, 0, 0.6), 7, true)
+				pad.draw_arc(p, 17, 0, TAU, 32, Mats.BODY[b], 3.5, true)
+				if b == game.me:
+					pad.draw_line(p, p + Vector2(-sin(game.yaw), -cos(game.yaw)) * 27, Mats.BODY[b], 4, true)
 	for m in _marks:
 		var p = _screen(m.p)
 		var col: Color = Mats.BODY[m.b]
@@ -297,7 +319,7 @@ func _draw_pad() -> void:
 		pad.draw_arc(b.p, b.r, 0, TAU, 64, Color(Ui.GOLD if b.on and not b.has("small") else Color(0.9, 0.86, 0.78), (0.9 if not b.has("small") else 0.45) * al), 2.5, true)
 		_text(b.p, b.t, 16 if b.has("small") else (25 if b.r > 60 else 20), Color(1, 0.97, 0.9, al))
 	# 摇杆
-	var o := _stick_o if _stick_id >= 0 else Vector2(150, s.y - 150)
+	var o := _stick_o if _stick_id >= 0 else Vector2(150 + _inl, s.y - 150)
 	pad.draw_circle(o, 82, Color(0.05, 0.06, 0.08, 0.25), true, -1, true)
 	pad.draw_arc(o, 82, 0, TAU, 64, Color(1, 1, 1, 0.25), 2, true)
 	pad.draw_circle(o + _stick_v * 60, 32, Color(1, 0.95, 0.85, 0.45 if _stick_id >= 0 else 0.22), true, -1, true)
@@ -385,6 +407,12 @@ func _cards(keys: Array, title: String, ok: Callable) -> void:
 		l.add_child(Ui.para(Codex.ENTRIES[k][1], 19, Ui.TXT, 740))
 	v.add_child(Ui.button("明白了", ok))
 
+func back() -> void:
+	if _panel == null:
+		_menu()
+	elif not _won:
+		_close()
+
 func _menu() -> void:
 	var v := _open(420)
 	v.add_child(Ui.label("%s　%s" % [game.lv.id, game.lv.title], 26, Ui.GOLD, true))
@@ -406,6 +434,17 @@ func _menu() -> void:
 		Prefs.save())
 	h.add_child(sl)
 	v.add_child(h)
+	var hq := Ui.hbox()
+	hq.add_child(Ui.label("画质", 19, Ui.SUB))
+	for q in 3:
+		var b := Ui.button(["流畅", "均衡", "精细"][q], func():
+			Prefs.quality = q
+			Prefs.save()
+			game.scenery.apply_quality()
+			_menu(), 104, 18)
+		b.disabled = Prefs.quality == q
+		hq.add_child(b)
+	v.add_child(hq)
 	v.add_child(Ui.button("回到选关" if Net.is_host() else "离开房间", func():
 		_close()
 		game.leave_requested.emit()))

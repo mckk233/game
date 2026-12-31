@@ -15,6 +15,8 @@ func _ready() -> void:
 		args[p[0]] = p[1] if p.size() > 1 else ""
 	if args.has("port"):
 		Net.port = int(args.port)
+	if args.has("uid"):
+		Prefs.uid = args.uid
 	add_child(menu)
 	menu.play.connect(_play)
 	Net.request_level.connect(_play)
@@ -48,7 +50,9 @@ func _ready() -> void:
 	else:
 		_backdrop()
 		menu.title()
-	if args.has("shot"):
+	if args.has("tour"):
+		_tour()
+	elif args.has("shot"):
 		_shot()
 
 func _auto_host() -> void:
@@ -120,7 +124,7 @@ func _play(id: String) -> void:
 		return
 	Net.broadcast_start(id, [], [])
 
-func _start(id: String, snap: Array, poses: Array) -> void:
+func _start(id: String, snap: Array, poses: Array, gen: int) -> void:
 	if not Levels.by_id.has(id):
 		return
 	if backdrop:
@@ -130,7 +134,7 @@ func _start(id: String, snap: Array, poses: Array) -> void:
 	menu.visible = false
 	game = Game.new()
 	add_child(game)
-	game.setup(Levels.by_id[id], snap, poses)
+	game.setup(Levels.by_id[id], snap, poses, gen)
 	if args.has("bot"):
 		game.bot = Bot.new(game)
 	game.leave_requested.connect(func():
@@ -155,8 +159,14 @@ func _lobby() -> void:
 	menu.lobby()
 
 func _notification(w: int) -> void:
-	if w == NOTIFICATION_WM_GO_BACK_REQUEST and game:
-		game.hud._menu()
+	if w == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if game:
+			game.hud.back()
+		elif menu.at_title:
+			get_tree().quit()
+		else:
+			Net.leave()
+			menu.title()
 
 # ———————————————————————— 截图（开发用） ————————————————————————
 
@@ -177,7 +187,7 @@ func _shot() -> void:
 		game.hud._intro_t = 0.0
 		if args.has("run"):
 			var b := Bot.new(game)
-			for i in int(args.run):
+			for i in mini(int(args.run), b.ops.size()):
 				ReplayOps.apply(game.core, b.ops[i][0])
 			for b2 in 3:
 				var c := game.core.body_cell[b2]
@@ -187,6 +197,10 @@ func _shot() -> void:
 			if game.core.body_cell[game.me] >= 0:
 				game.mover.warp(game.world, game.core.body_cell[game.me])
 			game.world.sync(true)
+		if args.has("me"):
+			Net.take_body(int(args.me))
+		if args.has("pick"):
+			game.sel_nodes = int(args.pick)
 		if args.has("at"):
 			var p: PackedStringArray = args.at.split(",")
 			var c := game.lv.idx(int(p[0]), int(p[1]))
@@ -196,9 +210,47 @@ func _shot() -> void:
 			game.yaw = deg_to_rad(float(args.yaw))
 		game.pitch = deg_to_rad(float(args.get("pitch", "-12")))
 		game.view = int(args.get("view", "0"))
-	for i in int(args.get("frames", "50")):
+	var sc: Scenery = game.scenery if game else (backdrop.get_child(1) if backdrop else null)
+	if sc and args.has("off"):
+		_cheap(sc)
+	RenderingServer.render_loop_enabled = false # 软件渲染很慢：先让逻辑跑到位，只画最后几帧
+	for i in 90:
+		await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for i in int(args.get("frames", "2")):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png("%s/%s.png" % [dir, args.get("name", "shot")])
 	get_tree().quit()
+
+## --tour=关卡前缀 --shot=目录：一个进程里给多关各拍俯瞰与实景
+func _tour() -> void:
+	DirAccess.make_dir_recursive_absolute(args.shot)
+	Net.start_solo()
+	for lv in Levels.all:
+		if not lv.id.begins_with(args.tour):
+			continue
+		_play(lv.id)
+		game.hud._intro_t = 0.0
+		_cheap(game.scenery)
+		for v in [2, 0]:
+			game.view = v
+			game.pitch = -0.2
+			RenderingServer.render_loop_enabled = false
+			for i in 60:
+				await get_tree().process_frame
+			RenderingServer.render_loop_enabled = true
+			for i in 2:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [args.shot, lv.id, v])
+	get_tree().quit()
+
+## 软件渲染时关掉昂贵选项
+func _cheap(sc: Scenery) -> void:
+	RenderingServer.directional_shadow_atlas_set_size(2048, true)
+	sc.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sc.sun.directional_shadow_max_distance = 45.0
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
+	get_viewport().scaling_3d_scale = 1.0

@@ -14,6 +14,7 @@ var ok_t := 0.0
 var fails := []
 var ended := false
 var ui_miss := 0
+var _told := false
 var ep: Array = [0, 0, 0]
 
 func _init(game: Game) -> void:
@@ -32,9 +33,23 @@ func _init(game: Game) -> void:
 		else:
 			ops.append([s, ""])
 	Net.bot.connect(_go)
+	if Net.is_host() and not Net.solo:
+		# 有人掉线重连后，把当前步骤再告诉他一次
+		Net.roster_changed.connect(_again)
+
+func _again() -> void:
+	if i >= 0 and i < ops.size() and not ended and is_instance_valid(g) and not g.won:
+		Net.bot_step(i)
 
 func _go(n: int) -> void:
+	if n == i:
+		# 重发：自己没做成就再做一次
+		if t > 3.0:
+			sent = false
+			path = []
+		return
 	i = n
+	_told = false
 	ep = g._epoch.duplicate()
 	t = 0.0
 	ok_t = 0.0
@@ -56,6 +71,9 @@ func tick(dt: float) -> void:
 	if Net.solo and g.me != b:
 		Net.take_body(b)
 		return
+	if b == g.me and t > 20.0 and not _told:
+		_told = true
+		print("  迟滞 %s 第%d步 sent=%s 走位%d 核心%s 路径%s@%d 编号%s 飞%.2f 实时%d" % [g.lv.id, i, sent, g.mover.cell, g.core.body_cell, path, k, g._epoch, g.mover.fly_t, Time.get_ticks_msec()])
 	if b != g.me or sent or g.mover.flying():
 		return
 	if o[0] == "goto":
@@ -73,6 +91,12 @@ func _judge(dt: float) -> void:
 	var o: PackedStringArray = ops[i][0]
 	var b := int(o[1])
 	var there := true
+	match o[0]:
+		"pick": there = g.core.body_hold[b] != PuzzleCore.NO
+		"place": there = g.core.body_hold[b] == PuzzleCore.NO
+		"mount": there = g.core.body_ride[b] != PuzzleCore.NO
+		"dismount": there = g.core.body_ride[b] == PuzzleCore.NO
+		"swap": there = g._epoch[b] != ep[b]
 	if o[0] == "goto":
 		there = g.core.body_cell[b] == ReplayOps.cell(g.core, o[2]) or g._epoch[b] != ep[b] and g._why[b] == "launch" and t > 1.0
 	if there and t > 0.15 and (ops[i][1] == "" or g.core.fingerprint() == ops[i][1]):
@@ -84,7 +108,9 @@ func _judge(dt: float) -> void:
 				i = ops.size()
 		return
 	ok_t = 0.0
-	if t > 22.0:
+	if not Net.solo and int(t / 6.0) != int((t - dt) / 6.0):
+		_again()
+	if t > (22.0 if Net.solo else 45.0):
 		fails.append("第 %d 步 [%s] 超时：%s 期望 %s  位置 %s  路径 %s@%d 走位 %s@%d 骑 %s 飞 %s" % [i, " ".join(o), g.core.fingerprint(), ops[i][1], g.core.body_cell, path, k, g.mover.p, g.mover.cell, g.core.body_ride, g.mover.fly_t])
 		ended = true
 
@@ -136,8 +162,8 @@ func _act(o: PackedStringArray) -> void:
 	if g.acts.has(o[0]) and g.acts[o[0]] == op:
 		g.do_act(o[0])
 		sent = true
-	elif t > 2.0:
+	elif t > 6.0:
 		ui_miss += 1
 		print("  界面给不出操作 %s 第%d步 %s，界面给出 %s" % [g.lv.id, i, " ".join(o), g.acts])
-		Net.send_act(g.me, op)
+		g._send(op)
 		sent = true

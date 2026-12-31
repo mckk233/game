@@ -7,7 +7,7 @@ var root := MarginContainer.new()
 var _body: Control
 var _found := {}
 var _world := 1
-var _status := ""
+var at_title := true
 
 func _ready() -> void:
 	layer = 4
@@ -17,8 +17,17 @@ func _ready() -> void:
 		root.add_theme_constant_override("margin_" + k, 72)
 	root.add_theme_constant_override("margin_top", 40)
 	root.add_theme_constant_override("margin_bottom", 32)
+	var sh := TextureRect.new() # 左侧压暗，保证文字清楚
+	var gt := GradientTexture2D.new()
+	gt.gradient = Gradient.new()
+	gt.gradient.set_color(0, Color(0.02, 0.03, 0.05, 0.82))
+	gt.gradient.set_color(1, Color(0.02, 0.03, 0.05, 0.0))
+	gt.fill_to = Vector2(0.62, 0)
+	sh.texture = gt
+	sh.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sh.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sh)
 	add_child(root)
-	var sh := ColorRect.new()
 	Net.roster_changed.connect(func():
 		if Net.active and visible:
 			lobby())
@@ -33,9 +42,9 @@ func _ready() -> void:
 		if Levels.unlocked(w) and Levels.in_world(w).any(func(l): return not Prefs.done.has(l.id)):
 			_world = w
 			break
-	sh.queue_free()
 
 func _swap(n: Control) -> void:
+	at_title = n.has_meta("title")
 	Ui.clear(root)
 	_body = n
 	root.add_child(n)
@@ -77,6 +86,7 @@ func title(msg := "") -> void:
 		lobby(), 360, 19))
 	if msg != "":
 		v.add_child(Ui.para(msg, 18, Color(1.0, 0.7, 0.5), 620))
+	v.set_meta("title", true)
 	_swap(v)
 
 func _gap(h: float) -> Control:
