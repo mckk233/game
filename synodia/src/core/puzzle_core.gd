@@ -781,7 +781,8 @@ func won() -> bool:
 # ———————————————————————— 快照（联机同步） ————————————————————————
 
 func snapshot() -> Array:
-	return [body_cell, body_hold, body_ride, item_cell, link_nodes, link_items, jam_target, ember_color, dev_on, tilt]
+	# 数组按引用传递，必须复制，否则快照会跟着状态一起变
+	return [body_cell.duplicate(), body_hold.duplicate(), body_ride.duplicate(), item_cell.duplicate(), link_nodes.duplicate(), link_items.duplicate(), jam_target.duplicate(), ember_color.duplicate(), dev_on, tilt]
 
 func restore(s: Array) -> void:
 	body_cell = s[0].duplicate()
