@@ -96,7 +96,7 @@ pub fn parse(txt: &str) -> Level {
             let t: Vec<&str> = cl.split_whitespace().collect();
             let opt = |k: &str| -> Option<String> { t.iter().position(|a| *a == k).map(|i| t[i + 1].to_string()) };
             let mut dev = |lv: &mut Level, kind: DevKind, name: &str| -> usize {
-                if let Some(i) = lv.devs.iter().position(|d| d.name == name) { lv.devs[i].cells.push(ci); return i; }
+                if let Some(i) = lv.devs.iter().position(|d| d.name == name) { assert!(lv.devs[i].kind == kind, "{}: 装置重名 {name}", lv.id); lv.devs[i].cells.push(ci); return i; }
                 lv.devs.push(Dev { name: name.into(), kind, expr: Expr::True, cells: vec![ci], color: 0, dir: (0, 0), h: 0, to: 0 });
                 dev_expr.push(opt("on")); dev_to.push(None); lv.devs.len() - 1 };
             match t[0] {

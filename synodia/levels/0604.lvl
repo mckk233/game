@@ -5,21 +5,19 @@ insight 石头挡得住贴地的目光，却放过从上方经过的光。
 stele 它的眼睛只看得见尘土的高度。
 map
 ###############
-#.....#.....r##
-#SS...#...S..##
-R.....D.......e
-#.c...#......##
-#.....#.x.b..##
-#.d...###F#####
-#.....# #GGG#
-####### #####
+#.....#.....###
+#SS...#.xS..###
+R.....D......e#
+#.c...##F###r##
+#.d...#GGG#####
+#.....#########
+###############
 end
 c = item connector
 x = item box
 R = emitter e1 red
 r = receiver r1 red
-e = eye e1 W
+e = eye y1 W
 d = plate p1 need 2, veil
-b = plate p2
-D = door gd on p1|p2
+D = door gd on p1|r1
 F = gate gf on r1

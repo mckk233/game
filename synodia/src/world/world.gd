@@ -738,7 +738,7 @@ func sync(instant := false) -> void:
 		var col := (Color(0.5, 1.0, 0.95) if pl.chronos else Mats.LIT) if dn else Mats.DIM
 		p.mat.emission = col
 		p.mat.emission_energy_multiplier = 3.0 if dn else 0.4
-		p.l.modulate = col.lerp(Color.WHITE, 0.2)
+		p.l.modulate = col.lerp(Color.WHITE, 0.25 if dn else 0.7)
 		p.l.position.y = p.y + (2.45 if core.body_cell.has(p.c) else 1.25)
 		var g: String = _sig_glyph[_sig_of("plate", p.i)]
 		if pl.chronos:
@@ -750,7 +750,7 @@ func sync(instant := false) -> void:
 		nd.mat.emission_energy_multiplier = 4.0 if on else 0.25
 		nd.mat.albedo_color = nd.col * (0.4 if on else 0.25)
 	for s in _scales:
-		s.l.modulate = Mats.LIT if (core.tilt >> (2 * s.k) & 3) == 1 + s.side else Color(0.75, 0.75, 0.8)
+		s.l.modulate = Mats.LIT if (core.tilt >> (2 * s.k) & 3) == 1 + s.side else Color(0.9, 0.9, 0.93)
 	for p in _pads:
 		p.mat.emission_energy_multiplier = 2.2 if core.is_on(p.d) else 0.1
 	for v in _vents:
@@ -769,7 +769,7 @@ func sync(instant := false) -> void:
 		var on := core.is_on(c.dev)
 		for t in c.toks:
 			if t[1] >= 0:
-				t[0].modulate = Mats.LIT if sig_true(t[1]) else Color(0.6, 0.62, 0.68)
+				t[0].modulate = Mats.LIT if sig_true(t[1]) else Color(0.8, 0.82, 0.86)
 			else:
 				t[0].modulate = Color(0.8, 0.95, 1.0) if on else Color(0.75, 0.75, 0.78)
 	for i in item_nodes.size():

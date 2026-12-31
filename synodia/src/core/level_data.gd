@@ -197,6 +197,8 @@ func _opt(t: PackedStringArray, k: String, d := "") -> String:
 func _dev(kind: int, t: PackedStringArray, ci: int, dev_on: Array, dev_to: Array) -> int:
 	for i in devs.size():
 		if devs[i].name == t[1]:
+			if devs[i].kind != kind:
+				error = "装置重名 " + t[1]
 			devs[i].cells.append(ci)
 			return i
 	var d := Device.new()

@@ -3,7 +3,7 @@
 #   例：tests/shot.sh "a --solo --level=3-4 --view=2" "b --solo --level=6-3 --run=5"
 #   GL=0 时使用手机上实际采用的 Vulkan Mobile 渲染器（没有显卡时每张约两分钟）
 cd "$(dirname "$0")/.."
-out="${SHOTS:-/tmp/claude-0/s/251450700615/scratchpad/shots}"; mkdir -p "$out"
+out="${SHOTS:-/tmp/synodia-shots}"; mkdir -p "$out"
 if [ "${GL:-1}" = 1 ]; then R="--rendering-driver opengl3 --rendering-method gl_compatibility"; else R="--rendering-driver vulkan --rendering-method mobile"; fi
 for s in "$@"; do
   set -- $s; n=$1; shift

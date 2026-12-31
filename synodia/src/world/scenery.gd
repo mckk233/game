@@ -9,8 +9,8 @@ const DAYS := {
 	4: {"zen": Color(0.18, 0.4, 0.6), "hor": Color(0.86, 0.86, 0.78), "sun": Color(1.0, 0.92, 0.78), "el": 40.0, "az": 140.0, "e": 1.55, "cover": 0.6, "fog": Color(0.76, 0.78, 0.74)},
 	5: {"zen": Color(0.3, 0.36, 0.44), "hor": Color(0.68, 0.7, 0.7), "sun": Color(0.92, 0.94, 1.0), "el": 48.0, "az": -110.0, "e": 1.1, "cover": 0.85, "fog": Color(0.6, 0.64, 0.66)},
 	6: {"zen": Color(0.13, 0.3, 0.5), "hor": Color(0.95, 0.68, 0.42), "sun": Color(1.0, 0.76, 0.46), "el": 20.0, "az": 100.0, "e": 1.5, "cover": 0.5, "fog": Color(0.8, 0.62, 0.45)},
-	7: {"zen": Color(0.09, 0.13, 0.3), "hor": Color(0.5, 0.42, 0.55), "sun": Color(0.85, 0.72, 0.9), "el": 16.0, "az": -140.0, "e": 1.2, "cover": 0.45, "fog": Color(0.36, 0.32, 0.45), "stars": 0.5, "amb": 1.4},
-	8: {"zen": Color(0.015, 0.03, 0.08), "hor": Color(0.1, 0.16, 0.26), "sun": Color(0.6, 0.72, 1.0), "el": 38.0, "az": 25.0, "e": 1.15, "cover": 0.4, "fog": Color(0.07, 0.1, 0.17), "stars": 1.2, "amb": 2.4},
+	7: {"zen": Color(0.09, 0.13, 0.3), "hor": Color(0.5, 0.42, 0.55), "sun": Color(0.85, 0.72, 0.9), "el": 16.0, "az": -140.0, "e": 1.2, "cover": 0.45, "fog": Color(0.36, 0.32, 0.45), "stars": 0.5, "amb": 1.0, "night": 0.45},
+	8: {"zen": Color(0.015, 0.03, 0.08), "hor": Color(0.1, 0.16, 0.26), "sun": Color(0.6, 0.72, 1.0), "el": 38.0, "az": 25.0, "e": 1.15, "cover": 0.4, "fog": Color(0.07, 0.1, 0.17), "stars": 1.2, "amb": 0.8, "night": 0.75},
 }
 
 var env: Environment
@@ -34,7 +34,9 @@ func build(world: World, wid: int) -> void:
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = d.zen.lerp(d.hor, 0.45).lerp(Color(0.55, 0.62, 0.8), d.get("night", 0.0))
+	env.ambient_light_sky_contribution = 1.0 - d.get("night", 0.0) # 夜里天空太暗，靠补光看清墙面
 	env.ambient_light_energy = d.get("amb", 0.9)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX

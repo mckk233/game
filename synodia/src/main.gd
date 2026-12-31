@@ -171,7 +171,7 @@ func _notification(w: int) -> void:
 # ———————————————————————— 截图（开发用） ————————————————————————
 
 func _shot() -> void:
-	# --shot=目录 --view=0|1|2 --at=x,y --yaw=度 --pitch=度 --run=执行到解法第几步 --page=lobby|join
+	# --shot=目录 --view=0|1|2 --at=x,y --yaw=度 --pitch=度 --run=执行到解法第几步 --page=lobby|join --panel=menu|hint|cards|win
 	var dir: String = args.shot
 	DirAccess.make_dir_recursive_absolute(dir)
 	if args.has("page"):
@@ -210,6 +210,11 @@ func _shot() -> void:
 			game.yaw = deg_to_rad(float(args.yaw))
 		game.pitch = deg_to_rad(float(args.get("pitch", "-12")))
 		game.view = int(args.get("view", "0"))
+		match args.get("panel", ""):
+			"menu": game.hud._menu()
+			"hint": game.hud._hint()
+			"cards": game.hud._cards(Codex.for_level(game.lv), "本关的法则", game.hud._close)
+			"win": game.hud.win()
 	var sc: Scenery = game.scenery if game else (backdrop.get_child(1) if backdrop else null)
 	if sc and args.has("off"):
 		_cheap(sc)

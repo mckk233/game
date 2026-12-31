@@ -1,282 +1,277 @@
 level 7-5
 goto 2 13,4
 pick 2 13,5
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,3
 place 2 12,4 links=- jam=-
-expect dev=8 tilt=0 items=76:0| lit=0
+expect dev=0 tilt=0 items=76:0| lit=0
 pick 2 12,4
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 14,3
-place 2 14,4 links=- jam=ge
-expect dev=8 tilt=0 items=78:0| lit=0
-pick 2 14,4
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,1
 place 2 11,1 links=- jam=-
-expect dev=8 tilt=0 items=27:0| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 2 11,1
 pick 2 11,1
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 14,1
-place 2 13,1 links=- jam=ge
-expect dev=8 tilt=0 items=29:0| lit=0
-goto 2 12,1
-pick 2 13,1
-expect dev=8 tilt=0 items=b2| lit=0
-goto 0 3,4
-expect dev=8 tilt=0 items=b2| lit=0
-place 2 11,1 links=- jam=ge
-expect dev=8 tilt=0 items=27:0| lit=0
-goto 1 7,4
-expect dev=8 tilt=0 items=27:0| lit=0
-goto 2 11,1
-pick 2 11,1
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 14,2
-place 2 14,3 links=- jam=ge
-expect dev=8 tilt=0 items=62:0| lit=0
-pick 2 14,3
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 12,1
-place 2 12,2 links=- jam=ge
-expect dev=8 tilt=0 items=44:0| lit=0
-pick 2 12,2
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,3
 place 2 12,4 links=- jam=-
-expect dev=8 tilt=0 items=76:0| lit=0
-goto 2 13,3
-expect dev=8 tilt=0 items=76:0| lit=0
-goto 0 2,3
-expect dev=8 tilt=0 items=76:0| lit=0
-goto 2 13,2
-expect dev=8 tilt=0 items=76:0| lit=0
-goto 2 12,3
+expect dev=0 tilt=0 items=76:0| lit=0
 pick 2 12,4
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 14,4
-place 2 13,4 links=- jam=ge
-expect dev=8 tilt=0 items=77:0| lit=0
-goto 2 12,4
-pick 2 13,4
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 12,3
-place 2 12,4 links=- jam=ge
-expect dev=8 tilt=0 items=76:0| lit=0
-pick 2 12,4
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,1
-place 2 11,1 links=- jam=ge
-expect dev=8 tilt=0 items=27:0| lit=0
-goto 2 13,3
-expect dev=8 tilt=0 items=27:0| lit=0
-goto 1 7,3
-expect dev=9 tilt=0 items=27:0| lit=0
-goto 1 7,4
-expect dev=9 tilt=0 items=27:0| lit=0
-goto 0 2,2
-expect dev=9 tilt=0 items=27:0| lit=0
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 11,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
 goto 0 3,4
-expect dev=9 tilt=0 items=27:0| lit=0
-goto 1 7,3
-expect dev=8 tilt=0 items=27:0| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,3
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
 goto 1 7,4
-expect dev=8 tilt=0 items=27:0| lit=0
-goto 1 7,3
-expect dev=8 tilt=0 items=27:0| lit=0
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,1
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 11,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,1
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 13,3
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 0 2,3
-expect dev=9 tilt=0 items=27:0| lit=0
-goto 1 7,4
-expect dev=9 tilt=0 items=27:0| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 13,2
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 11,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,3
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,1
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 11,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,3
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+goto 2 13,3
+expect dev=0 tilt=0 items=76:0| lit=0
 goto 1 7,3
-expect dev=9 tilt=0 items=27:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 goto 1 7,4
-expect dev=9 tilt=0 items=27:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 goto 0 2,2
-expect dev=9 tilt=0 items=27:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
+goto 0 3,4
+swap 0
+expect dev=1 tilt=0 items=67:0| lit=0
+swap 0
+expect dev=1 tilt=0 items=76:0| lit=0
+swap 0
+expect dev=1 tilt=0 items=67:0| lit=0
+swap 0
+expect dev=1 tilt=0 items=76:0| lit=0
+goto 2 13,2
+expect dev=1 tilt=0 items=76:0| lit=0
+swap 0
+expect dev=1 tilt=0 items=67:0| lit=0
+goto 2 12,4
+expect dev=1 tilt=0 items=67:0| lit=0
+swap 0
+expect dev=1 tilt=0 items=76:0| lit=0
+goto 2 1,1
+swap 0
+expect dev=1 tilt=0 items=67:0| lit=0
 level 7-5
 goto 2 13,4
 pick 2 13,5
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,3
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,1
 place 2 11,1 links=- jam=-
-expect dev=8 tilt=0 items=27:0| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 2 11,1
 pick 2 11,1
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 13,1
-place 2 13,2 links=- jam=ge
-expect dev=8 tilt=0 items=45:0| lit=0
-pick 2 13,2
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,1
-place 2 12,2 links=- jam=ge
-expect dev=8 tilt=0 items=44:0| lit=0
-pick 2 12,2
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 14,4
-place 2 13,4 links=- jam=ge
-expect dev=8 tilt=0 items=77:0| lit=0
-goto 2 12,4
-pick 2 13,4
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 13,4
-place 2 13,5 links=- jam=ge
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 0 2,3
-expect dev=8 tilt=0 items=93:0| lit=0
-pick 2 13,5
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 12,2
-place 2 12,3 links=- jam=ge
-expect dev=8 tilt=0 items=60:0| lit=0
-pick 2 12,3
-expect dev=8 tilt=0 items=b2| lit=0
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 11,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,3
-place 2 12,4 links=- jam=ge
-expect dev=8 tilt=0 items=76:0| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+goto 0 2,3
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,1
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 11,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,3
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
 goto 2 13,3
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 goto 1 7,4
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 goto 0 2,2
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 goto 0 3,4
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=67:0| lit=0
+expect dev=1 tilt=0 items=67:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=67:0| lit=0
+expect dev=1 tilt=0 items=67:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=67:0| lit=0
+expect dev=1 tilt=0 items=67:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=76:0| lit=0
+expect dev=1 tilt=0 items=76:0| lit=0
 swap 0
-expect dev=9 tilt=0 items=67:0| lit=0
+expect dev=1 tilt=0 items=67:0| lit=0
 goto 1 7,3
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 1 7,4
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 0 13,3
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 2 13,2
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 2 13,3
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 1 7,3
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 1 7,4
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 0 13,2
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 0 13,7
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 2 13,2
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 0 14,7
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 0 13,7
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 0 14,7
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 goto 2 12,4
-expect dev=8 tilt=0 items=67:0| lit=0
+expect dev=0 tilt=0 items=67:0| lit=0
 level 7-5
 goto 2 13,4
 pick 2 13,5
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
+goto 0 3,4
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,3
 place 2 12,4 links=- jam=-
-expect dev=8 tilt=0 items=76:0| lit=0
+expect dev=0 tilt=0 items=76:0| lit=0
 pick 2 12,4
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+goto 0 1,1
+expect dev=0 tilt=0 items=b2| lit=0
 goto 2 12,1
-place 2 12,2 links=- jam=ge
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 2 13,3
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 1 7,4
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 0 2,3
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 1 7,3
-expect dev=9 tilt=0 items=44:0| lit=0
-goto 2 13,2
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 0 2,2
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 0 3,4
-expect dev=8 tilt=0 items=44:0| lit=0
-goto 2 12,1
-pick 2 12,2
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 13,1
-place 2 13,2 links=- jam=ge
-expect dev=8 tilt=0 items=45:0| lit=0
-goto 0 2,3
-expect dev=8 tilt=0 items=45:0| lit=0
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 2 12,4
-expect dev=8 tilt=0 items=45:0| lit=0
-goto 2 12,2
-pick 2 13,2
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 14,1
-place 2 14,2 links=- jam=ge
-expect dev=8 tilt=0 items=46:0| lit=0
-pick 2 14,2
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 13,4
-place 2 13,5 links=- jam=ge
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 1 7,4
-expect dev=8 tilt=0 items=93:0| lit=0
-pick 2 13,5
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 12,2
-place 2 12,3 links=- jam=ge
-expect dev=8 tilt=0 items=60:0| lit=0
-pick 2 12,3
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 12,1
-place 2 12,2 links=- jam=ge
-expect dev=8 tilt=0 items=44:0| lit=0
-pick 2 12,2
-expect dev=8 tilt=0 items=b2| lit=0
-goto 2 13,4
-place 2 13,5 links=- jam=ge
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 2 13,3
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 0 2,2
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 0 2,3
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 1 7,3
-expect dev=9 tilt=0 items=93:0| lit=0
-goto 1 7,4
-expect dev=9 tilt=0 items=93:0| lit=0
-goto 1 7,3
-expect dev=9 tilt=0 items=93:0| lit=0
-goto 0 2,2
-expect dev=8 tilt=0 items=93:0| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 0 3,4
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 1 7,4
-expect dev=8 tilt=0 items=93:0| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 0 1,1
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 12,1
+pick 2 11,1
+expect dev=0 tilt=0 items=b2| lit=0
+goto 0 3,4
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,3
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
 goto 0 2,3
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 2 13,2
-expect dev=8 tilt=0 items=93:0| lit=0
+expect dev=0 tilt=0 items=b2| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+place 2 12,4 links=- jam=-
+expect dev=0 tilt=0 items=76:0| lit=0
+pick 2 12,4
+expect dev=0 tilt=0 items=b2| lit=0
+goto 2 12,1
+place 2 11,1 links=- jam=-
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 2 12,4
-expect dev=8 tilt=0 items=93:0| lit=0
-goto 2 13,4
-pick 2 13,5
-expect dev=8 tilt=0 items=b2| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
 goto 2 11,1
-place 2 11,2 links=- jam=ge
-expect dev=8 tilt=0 items=43:0| lit=0
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 13,7
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 14,7
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 1 7,4
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 1 7,3
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 0 2,2
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 0 3,4
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 1 7,4
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 0 2,3
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 13,7
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 14,7
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 0 2,2
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 1 7,3
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 0 3,4
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 1 7,4
+expect dev=0 tilt=0 items=27:0| lit=0
+goto 2 13,7
+expect dev=0 tilt=0 items=27:0| lit=0

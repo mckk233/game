@@ -49,7 +49,9 @@ synodia/tests/play_net.sh             # 三个进程联机通关全部关卡
 LAG="60 20 3" SPEED=3 synodia/tests/play_net.sh   # 同上，加入 60±20ms 单程延迟与 3% 丢包
 synodia/tests/play_rejoin.sh 4-4      # 局中强杀一名客户端再重连
 godot --headless --path synodia -s tests/run_tests.gd -- sol   # 两份规则实现逐步比对
+godot --headless --path synodia -s tests/touch.gd         # 只用触摸事件操作一遍
 synodia/tests/tour.sh 输出目录        # 给每一关拍俯瞰与实景
+python3 tools/audit_inert.py          # 找出去掉也不影响解法的“摆设机关”
 ```
 
 ```
@@ -65,5 +67,5 @@ tools/bake_textures.py   程序化石材贴图
 
 谜题状态只在主机上结算，其他人发请求；每个人自己的走位在本机即时响应，跨格时由主机确认。
 
-`tools/android/debug.keystore` 是公开的调试签名（口令 `android`），只为让新版 APK 能覆盖安装旧版。要上架请换成自己的签名。
+签名用的 `tools/android/debug.keystore` 不入库，缺少时导出脚本会自动生成一把。只有同一把钥匙签出的 APK 才能覆盖安装旧版（否则要先卸载，本机通关进度会丢），所以请自己备份。要上架请换成正式签名。
 字体为思源黑体 / 宋体子集，许可见 `assets/fonts/LICENSE-NotoCJK.txt`（SIL OFL 1.1）。

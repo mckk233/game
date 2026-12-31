@@ -1,5 +1,6 @@
 .godot/
 *.apk
 *.idsig
-android/
+/synodia/android/
 target/
+*.keystore
