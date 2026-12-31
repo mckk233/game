@@ -29,8 +29,10 @@ void fragment() {
 		a = 0.1 + 0.42 * pow(f, 2.2) * f2 + 0.12 * f2 * f2;
 		hot = pow(f, 3.0) * f2;
 	}
+	// 镜头贴近或钻进紫幕时变淡，别挡住视线
+	float near = style < 0.5 ? 1.0 : mix(0.22, 1.0, smoothstep(2.0, 7.0, length(VERTEX)));
 	float dis = smoothstep(open * 1.25 - 0.2, open * 1.25, n + 0.02);
 	float edge = open > 0.01 && open < 0.99 ? smoothstep(0.0, 0.2, dis) * (1.0 - dis) * 4.0 : 0.0;
 	ALBEDO = col * (1.0 + 1.6 * hot + 2.0 * edge);
-	ALPHA = clamp((a * dis + edge * 0.6) * strength, 0.0, 1.0);
+	ALPHA = clamp((a * dis + edge * 0.6) * strength * near, 0.0, 1.0);
 }
