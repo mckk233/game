@@ -1,0 +1,20 @@
+id 1-2
+name 接力
+world 1
+insight 走过去的人，要替后面的人把门撑住。
+stele 过了门槛的人往往忘记门槛。请回头。
+map
+###############
+#a...#....#...#
+#....#....#..G#
+#SSS.A..c.B.dG#
+#....#....#..G#
+#b...#....#...#
+###############
+end
+a = plate p1
+b = plate p2
+c = plate p3
+d = plate p4
+A = gate g1 on (p1&p2)|p3
+B = gate g2 on p3|p4

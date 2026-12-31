@@ -1,0 +1,25 @@
+id 7-1
+name 一人之停顿
+world 7
+insight 踩住日晷，所有机关都停在这一刻。一个人就能顶住整间屋子的门。
+stele 如果时间停下来，你会去撑住哪一扇门？答案是：都不必了。
+map
+###############
+#.....##....##
+#SSS..##..c.##
+#.....AB....##
+#.k...##..d.##
+#.a.b.##....##
+#.....########
+##D###
+#..G#
+#####
+end
+a = plate p1, veil
+b = plate p2, veil
+k = chronos k1, veil
+c = plate p3, veil
+d = plate p4, veil
+A = gate ga on p1
+B = gate gb on p2
+D = door gd on p3&p4

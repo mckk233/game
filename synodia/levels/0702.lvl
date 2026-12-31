@@ -1,0 +1,23 @@
+id 7-2
+name 带走钥匙
+world 7
+insight 时间停住时，拿走钥匙，门也不会关。
+stele 他把门打开，停住时间，拔下钥匙，走了进去。门过了很久才想起来要关。
+map
+##############
+#.....#.....##
+#SSS..#...b.##
+#.j...X.....##
+#.k...#.....##
+#.....#Y######
+##D####.c#
+#....G##.#
+##########
+end
+j = item jammer
+k = chronos k1, veil
+X = gate gx on off
+Y = gate gy on off
+b = plate p1, veil
+c = plate p2, veil
+D = door gd on p1&p2

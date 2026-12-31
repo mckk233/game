@@ -1,0 +1,25 @@
+id 3-1
+name 开门给光
+world 3
+insight 门不只为人而开，也为光而开。
+stele 光从不敲门。所以要有人替它把门推开。
+map
+#################
+#.....#....#....#
+R.....A....#....#
+#.SSS.#....#....#
+#.c.c.#....B....#
+#.....#....#....#
+#.a.b.#....#....#
+###D##########r##
+#..G#
+#####
+end
+c = item connector
+a = plate p1
+b = plate p2
+R = emitter e1 red
+r = receiver r1 red
+A = door ga on p1
+B = door gb on p2
+D = door gd on r1

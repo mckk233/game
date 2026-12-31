@@ -1,0 +1,22 @@
+id 2-2
+name 透过光幕
+world 2
+insight 光幕挡得住人，挡不住视线：隔着关上的门，也能让更远的门沉默。
+stele 你看得见的地方，声音就能到达。
+map
+################
+#....#....#....#
+#SSS.#.a..#..b.#
+#.j..X....Y....#
+#....#....#....#
+##D#############
+#....#
+#.G..#
+######
+end
+j = item jammer
+a = plate p1
+b = plate p2
+X = gate gx on off
+Y = gate gy on off
+D = door gd on p1&p2

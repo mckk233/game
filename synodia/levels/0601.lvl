@@ -1,0 +1,24 @@
+id 6-1
+name 乘风
+world 6
+insight 风送人，也送物。
+stele 埃俄罗斯把风装进皮袋，交给三个水手。他们决定，这次谁也不许偷看。
+map
+###############
+#....~~~~~....#
+#SSS.~~~~~.a..#
+#.x..~~~~~T...#
+#...W~~~~~....#
+#....~~~~~.b..#
+#.p..~~~~~....#
+##D############
+#..G#
+#####
+end
+x = item box
+W = vent w1 to T on p1
+T = h 0
+a = plate p2
+b = plate p3
+p = plate p1
+D = door gd on p1&p2&p3

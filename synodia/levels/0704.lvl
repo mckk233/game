@@ -1,0 +1,22 @@
+id 7-4
+name 石头按住时间
+world 7
+insight 时间也可以交给石头去按住——而且能从另一侧把它拿走。
+stele 他们走之前，在日晷上放了一块石头。
+map
+################
+#a....#...#....#
+#SSS..A...#..G.#
+#.x..ck...C..G.#
+#b....#.d.#..G.#
+#.....#...#....#
+################
+end
+x = item box
+a = plate p1, veil
+b = plate p2, veil
+c = plate p3
+k = altar, chronos k1
+A = gate ga on p1&p2&p3
+d = plate p4
+C = gate gc on p4

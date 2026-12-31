@@ -1,0 +1,22 @@
+id 3-3
+name 抬高一寸
+world 3
+insight 高度不同的光不会相撞。
+stele 争执的两个人，其实从未站在同一层楼上。
+map
+####B#######
+#.......#G.#
+#.......#..#
+R..SSS..r..#
+#.......D..#
+#p.c.c.q#..#
+####u#######
+end
+c = item connector
+p = plate p1, item box
+q = plate p2, veil
+R = emitter e1 red on p1
+B = emitter e2 blue on p2
+r = receiver r1 red
+u = receiver r2 blue
+D = door gd on r1&r2

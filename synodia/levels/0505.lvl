@@ -1,0 +1,27 @@
+id 5-5
+name 隔空布光
+world 5
+insight 交换不会打断光的联系：在这里接好，再把它整个送到够不着的地方。
+stele 灯不是被点亮的，是被送到了它该在的位置。
+map
+##################
+#....R.#~~~~~~####
+#SSS...=~~~~~~####
+#......#~~~~~~####
+#.c...PD~~~Q~~===r
+#......#~~~~~~####
+#.d.e..#~~~~~~####
+#.s....###########
+#.....F.G#
+##########
+end
+c = item connector
+R = emitter e1 red
+r = receiver r1 red
+P = pad t
+Q = pad t, item box, veil
+d = plate p1, veil
+e = plate p2, veil
+s = plate p3, veil
+D = door gd on p1&p2
+F = door gf on r1&p3

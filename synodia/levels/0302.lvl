@@ -1,0 +1,28 @@
+id 3-2
+name 光的背面
+world 3
+insight 嵌在墙里的晶体两面透光：在屋里注定相交的两束光，可以有一束绕到墙后。
+stele 两条路在这个房间里必然相撞。于是有人问：为什么一定要在这个房间里？
+map
+###############
+#...#.........#
+#...B.........#
+#...#.........#
+#...R.........r
+#...#.........#
+#...u.........#
+#...#.SSS.c.c.#
+#...A.........#
+#...#..a.b.####
+#########..D.G#
+###############
+end
+c = item connector
+a = plate p1, veil
+b = plate p2, veil
+R = emitter e1 red
+B = emitter e2 blue
+r = receiver r1 red
+u = receiver r2 blue
+A = gate ga on p1&p2
+D = door gd on r1&r2

@@ -1,0 +1,37 @@
+id 8-6
+name 同行法则
+world 8
+insight 每个人都撑着别人的门，没有人能先走。除非让这一刻停下来，三个人一起走。
+stele 你一直以为这是一座关于门的神殿。其实它只问了一个问题：你愿意和谁一起出去？
+map
+################
+#....#..v.#....#
+#.S..#..#.#..S.#
+#.x..#M.#N#....#
+#...P#Q.#T#U...#
+#....#S.v.#....#
+#.a..#..#b#..c.#
+##X####Y#k###Z##
+#..............#
+#..............#
+#....f...#######
+####F#####
+#..GGG#
+#######
+end
+x = item box
+P = pad t
+Q = pad t
+M = pad m
+N = pad m
+T = pad u
+U = pad u
+a = plate p1, veil
+b = plate p2
+c = plate p3, veil
+k = altar, chronos k1
+X = gate gx on p3, veil
+Y = gate gy on p1, veil
+Z = gate gz on p2, veil
+f = plate p4
+F = door gf on p4

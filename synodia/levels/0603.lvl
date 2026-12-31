@@ -1,0 +1,19 @@
+id 6-3
+name 石化之眼
+world 6
+insight 石头能替你承受目光。两块石头，就能替三个人一步一步往前挪。
+stele 不要与它对视。让石头去看它。
+map
+############
+#....###.#G#
+#SSS.###b#F#
+#.xx.......e
+#....#a#####
+#....#.#
+########
+end
+x = item box
+a = plate p1, veil
+b = plate p2, veil
+F = door gf on p1&p2
+e = eye e1 W

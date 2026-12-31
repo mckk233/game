@@ -1,0 +1,23 @@
+id 6-4
+name 目光低于光
+world 6
+insight 石头挡得住贴地的目光，却放过从上方经过的光。
+stele 它的眼睛只看得见尘土的高度。
+map
+###############
+#.....#.....###
+#SS...#.xS..###
+R.....D......e#
+#.c...##F###r##
+#.d...#GGG#####
+#.....#########
+###############
+end
+c = item connector
+x = item box
+R = emitter e1 red
+r = receiver r1 red
+e = eye y1 W
+d = plate p1 need 2, veil
+D = door gd on p1|r1
+F = gate gf on r1

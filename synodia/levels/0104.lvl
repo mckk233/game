@@ -1,0 +1,21 @@
+id 1-4
+name 钥匙随行
+world 1
+insight 压在窗台上的重物，可以从墙的另一侧收走。
+stele 他们把钥匙留在了锁上，于是每扇门都只够走一次。
+map
+#################
+#....#....#...#.#
+#SSS.A....B...#.#
+#.x..k....m.w.C.#
+#....#....#...#G#
+#....#....#...#.#
+#################
+end
+x = item box
+k = altar, plate p1
+m = altar, plate p2
+w = plate p3 need 3
+A = gate g1 on p1
+B = gate g2 on p2
+C = door g3 on p3

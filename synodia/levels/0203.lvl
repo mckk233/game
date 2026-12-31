@@ -1,0 +1,22 @@
+id 2-3
+name 两声沉默
+world 2
+insight 两件工具互相替对方开门；先跳下去的人回不了头，只能从里面接应。
+stele 甲说：你先走，我替你挡住。乙到了里面，说：现在换我。
+map
+##################
+#2222##.....Y.Z.G#
+#SSS2##.....####G#
+#2j22##.#...#  #G#
+#2j22X,,W...#  ###
+#2222####.w.#
+#######  ####
+end
+j = item jammer, h 2
+S = spawn, h 2
+, = nodrop
+X = gate gx on off, h 2
+w = plate p1, veil
+W = door gw on p1
+Y = gate gy on off
+Z = gate gz on off

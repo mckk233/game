@@ -1,0 +1,26 @@
+id 6-2
+name 落点
+world 6
+insight 飞在半空的人落在哪里，由地上的人决定。
+stele 起跳的人选择方向，留下的人选择终点。
+map
+################
+#.....~~~~#....#
+#SSS..~~~~#....#
+#.....~x.~#.T..#
+#..W..~.V~#...h#
+#.....~~~~#....#
+#.p.q.~~~~#.f..#
+#.....~~~~##F###
+###########GGG##
+          #####
+end
+x = item box
+W = vent w1 to V on p1|p3
+V = vent w2 to T on !p2
+T = h 0
+p = plate p1, veil
+q = plate p2, veil
+h = plate p3
+f = plate p4
+F = gate gf on p4
