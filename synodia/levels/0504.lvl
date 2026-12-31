@@ -1,0 +1,27 @@
+id 5-4
+name 三间石室
+world 5
+insight 人和物都在同一张棋盘上：先想清楚最后谁该在哪，再开始交换。
+stele 三个人隔墙而坐。他们从未见面，却下完了同一盘棋。
+map
+################
+#....#....#....#
+#.S..#.S..#..S.#
+#x...#....#..j.#
+#x..P#Q..T#U...#
+#....#...b#...c#
+##X####Y####Z###
+#..G##..G##..G.#
+################
+end
+x = item box
+j = item jammer
+P = pad t
+Q = pad t
+T = pad u
+U = pad u
+X = gate gx on off
+b = plate p1
+c = plate p2
+Y = gate gy on p1
+Z = gate gz on p2

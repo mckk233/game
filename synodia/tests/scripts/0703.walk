@@ -1,0 +1,243 @@
+level 7-3
+goto 0 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 1 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 0 4,4
+expect dev=0 tilt=2 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=0 items= lit=0
+goto 2 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 2 4,4
+expect dev=0 tilt=0 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,4
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 0 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 1 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=2 items= lit=0
+goto 1 4,4
+expect dev=0 tilt=0 items= lit=0
+goto 0 4,4
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 1 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=0 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=2 items= lit=0
+goto 0 5,4
+expect dev=0 tilt=2 items= lit=0
+level 7-3
+goto 2 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 0 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 0 4,4
+expect dev=0 tilt=2 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=0 items= lit=0
+goto 1 6,2
+expect dev=0 tilt=2 items= lit=0
+goto 2 4,4
+expect dev=0 tilt=0 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=0 items= lit=0
+level 7-3
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 2 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 5,2
+expect dev=0 tilt=1 items= lit=0
+goto 0 4,2
+expect dev=0 tilt=1 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=0 items= lit=0
+goto 2 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 0 5,4
+expect dev=0 tilt=2 items= lit=0
+goto 1 5,2
+expect dev=0 tilt=2 items= lit=0
+goto 1 4,2
+expect dev=0 tilt=2 items= lit=0

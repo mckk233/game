@@ -1,0 +1,21 @@
+id 1-5
+name 甘愿被困
+world 1
+insight 让门在自己身后关上，也是一种前进。
+stele 门在身后合拢时，你以为失去了自由。其实你刚刚把它给了别人。
+map
+#############
+#...#####...#
+#.l.A...B.r.#
+#...#.h.#...#
+#####...#####
+#SSS....#...#
+#.......E..G#
+#############
+end
+h = plate p1
+l = plate p2
+r = plate p3
+A = gate g1 on p1
+B = gate g2 on p2
+E = door g3 on p3

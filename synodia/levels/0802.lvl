@@ -1,0 +1,32 @@
+id 8-2
+name 让一种颜色沉默
+world 8
+insight 让其中一束光沉默，混合的颜色就会改变。
+stele 紫色问：我是谁？红色和蓝色同时闭上了嘴。
+map
+########r#v#u##
+#......~~~~~~~#
+#SSS...~~~~~~~R
+#......~~~w~~~#
+#.j....~~~~~~~B
+#......~~~~~~~#
+##V##U#########
+#..a#....#..#
+#...#....H.G#
+##Q##....#..#
+#..b#########
+#####
+end
+j = item jammer
+w = grille, item connector to RBruv
+R = emitter e1 red
+B = emitter e2 blue
+r = receiver r1 red
+u = receiver r2 blue
+v = receiver r3 violet
+V = door dv on r3
+Q = door dr on r1
+U = door du on r2
+a = plate p1, veil
+b = plate p2, veil
+H = door gh on p1&p2

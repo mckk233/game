@@ -1,0 +1,29 @@
+id 3-4
+name 以光斩光
+world 3
+insight 异色的光相遇便同归于尽。阻断，也是光的用途。
+stele 要熄灭一束够不着的光，不必走过去。你只需要另一束光。
+map
+########B##########
+########=##########
+#....~~~~~~~....###
+#SSS.~~~~~~~....###
+#....~~~w~~~....==y
+#.c..~~~~~~~....###
+R....~~~~~~~....###
+#.p.q###=####...###
+#....E.Gv####...###
+#....########...###
+#.......Q.......###
+###################
+end
+c = item connector
+w = grille, item connector to Byv
+p = plate p1
+q = plate p2
+R = emitter e1 red on p1
+B = emitter e2 blue
+y = receiver r1 blue
+v = receiver r2 blue
+Q = gate gq on p2
+E = door ge on p2&r1&!r2

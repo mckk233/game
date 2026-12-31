@@ -1,0 +1,28 @@
+id 5-3
+name 留一块石头在上面
+world 5
+insight 下去之前，先在上面留下可以换你回来的东西。
+stele 下井的人都会检查绳子。只有一个人检查了井口。
+map
+################
+#333333#.....a.#
+#SSS33333......#
+#3x3P33#..Q....#
+#333333#.....b.#
+#33333######C###
+#X####    #..j.#
+#33GG#    ######
+#3333#
+#33G3#
+######
+end
+S = spawn, h 3
+G = goal, h 3
+x = item box, h 3
+P = pad t, h 3
+Q = pad t
+a = plate p1, veil
+b = plate p2, veil
+C = gate gc on p1&p2
+j = item jammer
+X = gate gx on off, h 3

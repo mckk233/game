@@ -1,0 +1,27 @@
+id 8-1
+name 火种
+world 8
+insight 光照不到的地方，可以把火带过去。火种记得最后点燃它的那团火。
+stele 普罗米修斯只偷了一次。他没想过，同一支火把可以换一种颜色再烧。
+map
+#####r#########
+#.....#......##
+#SSS..#......##
+#R....+....B.##
+#.e.c.#......##
+#.....D......##
+#.p.q.#......##
+##E##u#########
+#..G#
+#####
+end
+R = fire f1 red
+B = fire f2 blue on p1
+e = item ember
+c = item connector
+p = plate p1, veil
+q = plate p2, veil
+r = receiver r1 red
+u = receiver r2 blue
+D = door gd on r1
+E = door ge on r2&p1&p2

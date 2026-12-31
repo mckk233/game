@@ -1,0 +1,26 @@
+id 8-3
+name 两张网
+world 8
+insight 同一盏灯可以喂养两张互不相连的光网。
+stele 他得到了蓝色，门却在那一刻关上了。因为门只认得从前的他。
+map
+#####r##########
+#.......#......#
+R.SSS...#......#
+#.......D......B
+#..c.c..#......#
+#.......#......#
+#.p..q..########
+##E##v##
+#..G#
+#####
+end
+c = item connector
+p = plate p1, veil
+q = plate p2, veil
+R = emitter e1 red on p1
+B = emitter e2 blue on p2
+r = receiver r1 red
+v = receiver r3 violet
+D = door gd on r1
+E = door ge on r3

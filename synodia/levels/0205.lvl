@@ -1,0 +1,21 @@
+id 2-5
+name 站得更高
+world 2
+insight 垫高一格，视线就能越过石台。
+stele 看不见，不代表不在。也许只是你站得不够高。
+map
+##############
+#.....w......#
+#SSS..w....###
+#.j...w....X.#
+#..x..w....#G#
+#.p...w....###
+#.....D......#
+##############
+end
+w = block, h 2
+j = item jammer
+x = item box
+p = plate p1 need 4
+D = door gd on p1, veil
+X = gate gx on off

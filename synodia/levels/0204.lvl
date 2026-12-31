@@ -1,0 +1,19 @@
+id 2-4
+name 自重
+world 2
+insight 物品也有重量：让干扰器压住那块替它打开视线的石板。
+stele 它打开了自己面前的墙，只因为它站在那里。
+map
+#############
+#....#...#G.#
+#SSS.#...#..#
+#.p..D...X..#
+#....#...#G.#
+#.jq.#...#G.#
+#############
+end
+j = item jammer
+p = altar, plate p1
+q = plate p2 need 2, veil
+D = door gd on p1|p2, veil
+X = gate gx on off

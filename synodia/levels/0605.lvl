@@ -1,0 +1,26 @@
+id 6-5
+name 先落下的石头
+world 6
+insight 落点在目光之中，就让石头先替你落下去。
+stele 第一个跳下去的，不该是人。
+map
+###############
+#....~~#......#
+#SSS.~~#....q.#
+#....~~#......#
+#..W.~~#..T...e
+#.x..~~#......#
+#.p..~~#..f...#
+#....~~#......#
+########F######
+      #GGG#
+      #####
+end
+x = item box
+W = vent w1 to T on p1|p2
+T = h 0
+p = plate p1 need 2, veil
+q = plate p2
+f = plate p3
+e = eye e1 W
+F = gate gf on p3

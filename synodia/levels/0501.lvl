@@ -1,0 +1,21 @@
+id 5-1
+name 等价交换
+world 5
+insight 双子座台交换两端的一切：你进去，石头出来。
+stele 双子神不收过路费，只要求两边都不是空的。
+map
+###########
+#....#...##
+#SSS.#.v.##
+#....#..Q##
+#.P..#...##
+#....######
+#.w.u.D..G#
+###########
+end
+P = pad t
+Q = pad t, item box
+v = plate p1
+w = plate p2
+u = plate p3
+D = door gd on p1&p2&p3

@@ -1,0 +1,27 @@
+id 7-5
+name 停电之前
+world 7
+insight 给座台供电的人，正是要站上座台的人。时间停住，电就不会断。
+stele 灯灭之前的那一瞬，被他们拉得很长。
+map
+################
+#....#....#....#
+#.S..#.S..#..S.#
+#.a..#....#..b.#
+#..P.#.k..#.Q..#
+#....#....#..j.#
+#X######D####E##
+#c.##...G..##d.#
+################
+end
+j = item jammer
+a = plate p1, veil
+b = plate p2, veil
+c = plate p3, veil
+d = plate p4, veil
+k = chronos k1, veil
+P = pad t on p1&p2
+Q = pad t on p1&p2
+X = gate gx on off
+E = gate ge
+D = door gd on p3&p4

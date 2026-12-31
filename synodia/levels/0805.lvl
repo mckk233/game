@@ -1,0 +1,32 @@
+id 8-5
+name 物尽其用
+world 8
+insight 工具完成了使命之后，还剩下重量。
+stele 他们把所有东西都放上了天平。包括那些他们以为自己离不开的。
+stages r1 ; i_T1 ; i_T1&i_L1&!r1 ; i_T2&i_L1 ; i_T2&i_L2
+reps 1
+links 2
+map
+###########
+#....#x####
+#SSS.X.#x.#
+#pjqc#.#..#
+R.....###D#
+#.L1......r
+#.T2..#####
+###E####
+#.GGG#
+######
+end
+j = item jammer
+c = item connector
+x = item box
+X = gate gx on off
+p = plate p1, veil
+q = plate p2, veil
+R = emitter e1 red on p1
+r = receiver r1 red
+D = door gd on r1&p2
+L = scale s L 0 2, plate q1 need 2
+T = scale s R 0 2
+E = door ge on s.E&q1

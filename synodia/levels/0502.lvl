@@ -1,0 +1,22 @@
+id 5-2
+name 以身换物
+world 5
+insight 紫幕只拦物，不拦人：让人先进去，再用自己把物品换进来。
+stele 他空着手走进去，又空着手走出来。可是有什么东西，已经留在了里面。
+map
+#############
+#.....#.....#
+#SSS..#.....#
+#.j...v...Q.#
+#.....#.....#
+#..P..#.....#
+#.k.m.#X#####
+#.....#.G#
+##########
+end
+j = item jammer
+k = plate p1, veil
+m = plate p2, veil
+P = pad t on p1&p2
+Q = pad t on p1&p2
+X = gate gx on off

@@ -1,0 +1,24 @@
+id 3-5
+name 自持之光
+world 3
+insight 穿过门的光，点亮了撑开这扇门的机关。它自己养活自己。
+stele 最初需要有人推一把。之后，它便不再需要任何人——这就是我们所说的“活着”吗？
+map
+##########B####
+#.....#.......#
+#SSS..#.......#
+R.....D.......r
+#..c..#.......#
+#.....#....####
+#..p..#....E.G#
+#.....#....#GG#
+#########u#####
+end
+c = item connector
+p = plate p1 need 2, veil
+R = emitter e1 red
+r = receiver r1 red
+B = emitter e2 blue
+u = receiver r2 blue
+D = door gd on r1|p1
+E = door ge on r2

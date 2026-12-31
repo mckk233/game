@@ -1,0 +1,23 @@
+id 4-3
+name 浮桥
+world 4
+insight 桥会沉，除非你先替它垫上一块石头。
+stele 每一步都改变着脚下的路。
+map
+##############
+#1111~~~11q#1#
+#SSS1~~~111D1G
+#11x1LR11p1#1G
+#1111~~~111#sG
+#1111~~~111#1#
+##############
+end
+S = spawn, h 1
+G = goal, h 1
+x = item box, h 1
+L = scale s L 0 2
+R = scale s R 0 2
+p = plate p1, h 1
+q = plate p2 need 2, h 1, veil
+s = plate p3, h 1
+D = door gd on (p1&p2)|p3, h 1

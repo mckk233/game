@@ -1,0 +1,20 @@
+id 4-4
+name 最后一个人
+world 4
+insight 已经上去的人，可以把重量放下来。
+stele 两个人上去之后，他们低头看见了第三个人。这一刻，才是考题真正的开始。
+map
+############
+#...1L33333#
+#SSS.L3GG33#
+#.j..#3G333#
+#.c.vR33333#
+#...vR33333#
+#....#33333#
+############
+end
+j = item jammer
+c = item connector
+G = goal, h 3
+L = scale s L 0 2
+R = scale s R 0 2

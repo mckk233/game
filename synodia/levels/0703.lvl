@@ -1,0 +1,19 @@
+id 7-3
+name 空秤
+world 7
+insight 空无一物的天平，恰好停在正中。让它一直以为自己是空的。
+stele 什么都不放，也是一种平衡。
+map
+###########
+#....#2222#
+#SSS1L2k22#
+#....#2222#
+#....R2222#
+#....#2222#
+######2GGG#
+     ######
+end
+k = chronos k1 need 2, h 2, veil
+L = scale s L 0 2
+R = scale s R 0 2
+G = goal, h 2
